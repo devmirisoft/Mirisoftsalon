@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Col,
   Nav,
   NavItem,
@@ -11,6 +10,7 @@ import {
   TabPane,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ResourcePanel from "@/components/salon/ResourcePanel";
 import SchemaModal from "@/components/salon/SchemaModal";
@@ -247,8 +247,8 @@ const ServiceCatalog = () => {
         ) : null
       }
     >
-      {seedMessage && <Alert color="success">{seedMessage}</Alert>}
-      {seedError && <Alert color="danger">{seedError}</Alert>}
+      <ToastMessage message={seedMessage} clear={setSeedMessage} type="success" />
+      <ToastMessage message={seedError} clear={setSeedError} />
 
       <Nav tabs className="mt-n2 mb-4">
         <NavItem>

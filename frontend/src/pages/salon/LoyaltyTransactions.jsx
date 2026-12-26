@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Input } from "reactstrap";
 import { Button } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import DataGrid from "@/components/salon/DataGrid";
 import SchemaModal from "@/components/salon/SchemaModal";
@@ -76,7 +77,7 @@ const LoyaltyTransactions = () => {
       title="Loyalty transactions"
       description="Review point earnings, redemptions, and manual adjustments."
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-3">
         <div className="card-inner d-flex gap-2 flex-wrap">
           <Input

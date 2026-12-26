@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types, react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
-import { Alert } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "./DataGrid";
 import DetailsModal from "./DetailsModal";
@@ -126,7 +126,7 @@ const ResourcePanel = ({
           </Button>
         )}
       </div>
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         rows={pagedRows}
         columns={columns}

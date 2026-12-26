@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert } from "reactstrap";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { salonApi } from "@/services/salonApi";
 import { Link } from "react-router-dom";
@@ -46,7 +46,7 @@ const LowStock = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         loading={loading}
         rows={rows}

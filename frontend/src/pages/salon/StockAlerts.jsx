@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Nav, NavItem, NavLink } from "reactstrap";
+import { Nav, NavItem, NavLink } from "reactstrap";
 import { Button } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ServerPagination from "@/components/salon/ServerPagination";
 import StatusBadge from "@/components/salon/StatusBadge";
@@ -84,7 +85,7 @@ const StockAlerts = () => {
           </NavItem>
         ))}
       </Nav>
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         loading={loading}
         rows={rows}

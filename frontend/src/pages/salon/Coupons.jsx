@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Input } from "reactstrap";
+import { Input } from "reactstrap";
 import { Button } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import ServerPagination from "@/components/salon/ServerPagination";
@@ -187,7 +188,7 @@ const Coupons = () => {
       title="Discount coupons"
       description="Create date-bound percentage coupons and control invoice eligibility."
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="d-flex justify-content-between gap-3 flex-wrap mb-3">
         <div className="d-flex gap-2 flex-wrap">
           <Input

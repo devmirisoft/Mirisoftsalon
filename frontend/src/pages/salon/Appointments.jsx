@@ -1,8 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Alert,
   Col,
   Input,
   Label,
@@ -13,6 +12,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import AppointmentCalendar from "@/components/salon/AppointmentCalendar";
 import AppointmentDetailsModal from "@/components/salon/AppointmentDetailsModal";
@@ -38,6 +38,8 @@ const STATUSES = [
   "CANCELLED",
   "NO_SHOW",
 ];
+
+const CHUNK_SIZE = 10;
 
 const nextAvailableTime = (dateInfo) => {
   const selected = new Date(dateInfo.date);
@@ -74,6 +76,9 @@ const Appointments = () => {
   });
   const [filters, setFilters] = useState({ date: "", status: "", staffId: "" });
   const [view, setView] = useState("calendar");
+  const [range, setRange] = useState(null);
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
+  const loadRun = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [action, setAction] = useState(null);
@@ -85,18 +90,57 @@ const Appointments = () => {
   const [trackingLoading, setTrackingLoading] = useState(false);
   const isSuper = user?.role === "SUPER_ADMIN";
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await salonApi.appointments.list(filters);
-      setAppointments(response.data || []);
-    } catch (loadError) {
-      setError(loadError.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+  // The list loads one chunk per click; the calendar keeps going until the
+  // visible dates are complete, drawing each chunk as it arrives.
+  const load = useCallback(
+    async (startPage = 1) => {
+      const isCalendar = view === "calendar";
+      if (isCalendar && !range) return;
+      const run = ++loadRun.current;
+      const query = {
+        ...filters,
+        ...(isCalendar ? (filters.date ? {} : range) : { sort: "desc" }),
+        limit: CHUNK_SIZE,
+      };
+      setLoading(true);
+      setError("");
+      if (!isCalendar && startPage === 1) setAppointments([]);
+      try {
+        let page = startPage;
+        let totalPages = 1;
+        do {
+          const response = await salonApi.appointments.list({ ...query, page });
+          if (run !== loadRun.current) return;
+          const rows = response.data || [];
+          const isFirst = page === 1;
+          setAppointments((current) => {
+            if (isFirst) return rows;
+            const seen = new Set(current.map((item) => item.id));
+            return [...current, ...rows.filter((item) => !seen.has(item.id))];
+          });
+          setPagination(response.pagination);
+          totalPages = response.pagination.totalPages;
+          page += 1;
+        } while (isCalendar && page <= totalPages);
+      } catch (loadError) {
+        if (run === loadRun.current) setError(loadError.message);
+      } finally {
+        if (run === loadRun.current) setLoading(false);
+      }
+    },
+    [filters, range, view]
+  );
+
+  const changeRange = useCallback((start, end) => {
+    setRange({ from: start.toISOString(), to: end.toISOString() });
+  }, []);
+
+  const changeView = (nextView) => {
+    if (nextView === view) return;
+    // The calendar reports its own dates again when it mounts.
+    setRange(null);
+    setView(nextView);
+  };
 
   const loadRefs = useCallback(async () => {
     const [salons, branches, customers, staff, services] =
@@ -106,8 +150,13 @@ const Appointments = () => {
           ? Promise.resolve({ data: [] })
           : salonApi.branches.list(),
         salonApi.customers.list(),
+        // STAFF cannot read /api/staff, so use the latest appointments instead.
         user?.role === "STAFF"
-          ? Promise.resolve({ data: [] })
+          ? salonApi.appointments
+              .list({ page: 1, limit: CHUNK_SIZE, sort: "desc" })
+              .then((response) => ({
+                data: (response.data || []).map((item) => item.staff),
+              }))
           : salonApi.staff.list(),
         salonApi.services.list(),
       ]);
@@ -116,7 +165,16 @@ const Appointments = () => {
       branches: branches.status === "fulfilled" ? branches.value.data || [] : [],
       customers:
         customers.status === "fulfilled" ? customers.value.data || [] : [],
-      staff: staff.status === "fulfilled" ? staff.value.data || [] : [],
+      staff:
+        staff.status === "fulfilled"
+          ? Array.from(
+              new Map(
+                (staff.value.data || [])
+                  .filter(Boolean)
+                  .map((item) => [item.id, item])
+              ).values()
+            )
+          : [],
       services: services.status === "fulfilled" ? services.value.data || [] : [],
     });
   }, [isSuper, user?.role]);
@@ -179,13 +237,13 @@ const Appointments = () => {
   };
 
   const availableStaff = useMemo(() => {
-    if (refs.staff.length) return refs.staff;
-    const byId = new Map();
+    if (user?.role !== "STAFF" && refs.staff.length) return refs.staff;
+    const byId = new Map(refs.staff.map((item) => [item.id, item]));
     appointments.forEach((appointment) => {
       if (appointment.staff?.id) byId.set(appointment.staff.id, appointment.staff);
     });
     return Array.from(byId.values());
-  }, [appointments, refs.staff]);
+  }, [appointments, refs.staff, user?.role]);
 
   const serviceOptions = useMemo(() => {
     const groups = new Map();
@@ -481,7 +539,7 @@ const Appointments = () => {
         />
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-4">
         <div className="card-inner">
           <Row className="g-3 align-items-end">
@@ -540,40 +598,40 @@ const Appointments = () => {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h5 className="title mb-0">
           {view === "calendar" ? "Appointment calendar" : "Appointment list"}
+          {loading && view === "calendar" && (
+            <Spinner size="sm" color="primary" className="ms-2">
+              Loading appointments…
+            </Spinner>
+          )}
         </h5>
         <div className="btn-group">
           <Button
             color={view === "calendar" ? "primary" : "light"}
-            onClick={() => setView("calendar")}
+            onClick={() => changeView("calendar")}
           >
             <Icon name="calender-date" /> Calendar
           </Button>
           <Button
             color={view === "list" ? "primary" : "light"}
-            onClick={() => setView("list")}
+            onClick={() => changeView("list")}
           >
             <Icon name="list-index" /> List
           </Button>
         </div>
       </div>
 
-      {loading && view === "calendar" ? (
-        <div className="card card-bordered">
-          <div className="card-inner text-center py-5">
-            <Spinner color="primary" />
-            <p className="text-soft mt-2 mb-0">Loading appointment calendar…</p>
-          </div>
-        </div>
-      ) : view === "calendar" ? (
+      {view === "calendar" ? (
         <AppointmentCalendar
           appointments={appointments}
           onAppointmentClick={viewDetails}
           onDateSelect={openCalendarBooking}
+          onRangeChange={changeRange}
         />
       ) : (
+        <>
         <DataGrid
           rows={appointments}
-          loading={loading}
+          loading={loading && appointments.length === 0}
           columns={[
             { key: "appointmentCode", label: "Appointment" },
             { key: "customer", label: "Customer", render: (value) => value?.name || "—" },
@@ -601,6 +659,23 @@ const Appointments = () => {
             </>
           )}
         />
+        {appointments.length > 0 && (
+          <div className="d-flex justify-content-between align-items-center mt-3">
+            <span className="text-soft">
+              Showing {appointments.length} of {pagination.total}
+            </span>
+            {pagination.page < pagination.totalPages && (
+              <Button
+                color="light"
+                disabled={loading}
+                onClick={() => load(pagination.page + 1)}
+              >
+                {loading ? "Loading…" : "Load more"}
+              </Button>
+            )}
+          </div>
+        )}
+        </>
       )}
 
       <SchemaModal
@@ -612,7 +687,7 @@ const Appointments = () => {
         submitLabel={formConfig.submitLabel}
         onSubmit={async (values) => {
           const response = await formConfig.submit(values);
-          await load();
+          load();
           if (values.status === "COMPLETED") {
             navigate(
               `/billing?appointmentId=${response?.data?.id || selected?.id || ""}`

@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
   Col,
   Form,
   FormGroup,
@@ -12,14 +11,31 @@ import {
   Table,
 } from "reactstrap";
 import { Button } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { salonApi } from "@/services/salonApi";
 import {
   addMonthsInputDate,
   formatDate,
+  formatMoney,
+  labelize,
   todayInputDate,
 } from "@/utils/salonFormat";
+
+// Mirrors MEMBERSHIP_PAYMENT_METHODS on the backend. MEMBERSHIP_WALLET is
+// excluded: a plan cannot be bought with the wallet it creates.
+const PAYMENT_METHODS = [
+  "CASH",
+  "CARD",
+  "UPI",
+  "GPAY",
+  "PAYTM",
+  "PHONEPE",
+  "BANK_TRANSFER",
+  "CHEQUE",
+  "OTHER",
+];
 
 const initialCustomerId =
   new URLSearchParams(window.location.search).get("customerId") || "";
@@ -30,6 +46,9 @@ const defaultMembershipForm = () => {
     membershipId: "",
     startsAt,
     expiresAt: addMonthsInputDate(startsAt, 1),
+    paymentMethod: "CASH",
+    paymentReference: "",
+    soldByStaffId: "",
     note: "",
   };
 };
@@ -37,6 +56,7 @@ const defaultMembershipForm = () => {
 const ManageMemberships = () => {
   const [customers, setCustomers] = useState([]);
   const [memberships, setMemberships] = useState([]);
+  const [staff, setStaff] = useState([]);
   const [customerId, setCustomerId] = useState(initialCustomerId);
   const [customer, setCustomer] = useState(null);
   const [history, setHistory] = useState([]);
@@ -46,10 +66,15 @@ const ManageMemberships = () => {
   const [form, setForm] = useState(defaultMembershipForm);
 
   useEffect(() => {
-    Promise.all([salonApi.customers.list(), salonApi.memberships.list()])
-      .then(([customersRes, membershipsRes]) => {
+    Promise.all([
+      salonApi.customers.list(),
+      salonApi.memberships.list(),
+      salonApi.staff.list(),
+    ])
+      .then(([customersRes, membershipsRes, staffRes]) => {
         setCustomers(customersRes.data || []);
         setMemberships(membershipsRes.data || []);
+        setStaff(staffRes.data || []);
       })
       .catch((loadError) => setError(loadError.message));
   }, []);
@@ -80,6 +105,8 @@ const ManageMemberships = () => {
     loadCustomer(customerId);
   }, [customerId, loadCustomer]);
 
+  const selectedPlan = memberships.find((item) => item.id === form.membershipId);
+
   const refresh = async () => {
     await loadCustomer(customerId);
   };
@@ -107,6 +134,11 @@ const ManageMemberships = () => {
         ...(form.expiresAt
           ? { expiresAt: new Date(`${form.expiresAt}T23:59:59`).toISOString() }
           : {}),
+        ...(form.paymentMethod ? { paymentMethod: form.paymentMethod } : {}),
+        ...(form.paymentReference
+          ? { paymentReference: form.paymentReference }
+          : {}),
+        ...(form.soldByStaffId ? { soldByStaffId: form.soldByStaffId } : {}),
         ...(form.note ? { note: form.note } : {}),
       });
       setForm(defaultMembershipForm());
@@ -138,7 +170,7 @@ const ManageMemberships = () => {
       title="Manage Memberships"
       description="Sell or renew a membership plan for a customer, and review their membership history."
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-4">
         <div className="card-inner">
           <FormGroup>
@@ -218,7 +250,8 @@ const ManageMemberships = () => {
                           .filter((item) => item.status)
                           .map((item) => (
                             <option key={item.id} value={item.id}>
-                              {item.name} · {Number(item.discountPercentage)}%
+                              {item.name} · {formatMoney(item.price)} ·{" "}
+                              {Number(item.discountPercentage)}%
                             </option>
                           ))}
                       </Input>
@@ -257,6 +290,76 @@ const ManageMemberships = () => {
                       />
                     </FormGroup>
                   </Col>
+                  {selectedPlan && (
+                    <Col md="12">
+                      <div className="alert alert-light py-2 mb-0">
+                        <span className="fw-bold">Plan value:</span> Price{" "}
+                        {formatMoney(selectedPlan.price)} · Wallet credit{" "}
+                        {formatMoney(selectedPlan.walletCreditAmount)} ·{" "}
+                        {Number(selectedPlan.discountPercentage)}% discount on
+                        services
+                      </div>
+                    </Col>
+                  )}
+                  <Col md="4">
+                    <FormGroup>
+                      <Label>Payment method</Label>
+                      <Input
+                        type="select"
+                        value={form.paymentMethod}
+                        onChange={(event) =>
+                          setForm((value) => ({
+                            ...value,
+                            paymentMethod: event.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">Not collected here</option>
+                        {PAYMENT_METHODS.map((method) => (
+                          <option key={method} value={method}>
+                            {labelize(method)}
+                          </option>
+                        ))}
+                      </Input>
+                    </FormGroup>
+                  </Col>
+                  <Col md="4">
+                    <FormGroup>
+                      <Label>Payment reference</Label>
+                      <Input
+                        placeholder="Txn / cheque no."
+                        value={form.paymentReference}
+                        onChange={(event) =>
+                          setForm((value) => ({
+                            ...value,
+                            paymentReference: event.target.value,
+                          }))
+                        }
+                      />
+                    </FormGroup>
+                  </Col>
+                  <Col md="4">
+                    <FormGroup>
+                      <Label>Sold by</Label>
+                      <Input
+                        type="select"
+                        value={form.soldByStaffId}
+                        onChange={(event) =>
+                          setForm((value) => ({
+                            ...value,
+                            soldByStaffId: event.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">Select staff</option>
+                        {staff.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.staffCode} · {item.name}
+                          </option>
+                        ))}
+                      </Input>
+                    </FormGroup>
+                  </Col>
                   <Col md="9">
                     <FormGroup>
                       <Label>Note</Label>
@@ -283,7 +386,11 @@ const ManageMemberships = () => {
               <thead>
                 <tr>
                   <th>Membership</th>
+                  <th>Price</th>
+                  <th>Wallet credit</th>
                   <th>Discount</th>
+                  <th>Paid via</th>
+                  <th>Sold by</th>
                   <th>Starts</th>
                   <th>Expires</th>
                   <th>Status</th>
@@ -295,7 +402,14 @@ const ManageMemberships = () => {
                 {history.map((item) => (
                   <tr key={item.id}>
                     <td>{item.membershipNameSnapshot}</td>
+                    <td>{formatMoney(item.priceSnapshot)}</td>
+                    <td>{formatMoney(item.walletCreditSnapshot)}</td>
                     <td>{Number(item.discountPercentageSnapshot)}%</td>
+                    <td>
+                      {item.paymentMethod ? labelize(item.paymentMethod) : "—"}
+                      {item.paymentReference ? ` · ${item.paymentReference}` : ""}
+                    </td>
+                    <td>{item.soldByStaff?.name || "—"}</td>
                     <td>{formatDate(item.startsAt)}</td>
                     <td>{item.expiresAt ? formatDate(item.expiresAt) : "Never"}</td>
                     <td>
@@ -307,7 +421,7 @@ const ManageMemberships = () => {
                 ))}
                 {history.length === 0 && (
                   <tr>
-                    <td colSpan="7" className="text-center text-soft py-4">
+                    <td colSpan="11" className="text-center text-soft py-4">
                       No membership history.
                     </td>
                   </tr>

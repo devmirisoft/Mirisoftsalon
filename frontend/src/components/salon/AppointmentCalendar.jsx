@@ -26,6 +26,7 @@ const AppointmentCalendar = ({
   appointments,
   onAppointmentClick,
   onDateSelect,
+  onRangeChange,
 }) => {
   const events = useMemo(
     () =>
@@ -60,6 +61,7 @@ const AppointmentCalendar = ({
             interactionPlugin,
           ]}
           events={events}
+          datesSet={(info) => onRangeChange?.(info.start, info.end)}
           initialView="dayGridMonth"
           headerToolbar={{
             left: "title prev,next",

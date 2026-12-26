@@ -14,6 +14,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { useAuth } from "@/auth/AuthContext";
@@ -25,20 +26,20 @@ import {
   toLocalInput,
 } from "@/utils/salonFormat";
 
-const TAX_OPTIONS = [
-  { value: 0, label: "No tax" },
-  { value: 5, label: "GST 5%" },
-  { value: 12, label: "GST 12%" },
-  { value: 18, label: "GST 18%" },
-  { value: 28, label: "GST 28%" },
-];
-
 const JobCartDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [cart, setCart] = useState(null);
-  const [refs, setRefs] = useState({ staff: [], services: [], packages: [] });
+  const [refs, setRefs] = useState({
+    staff: [],
+    services: [],
+    packages: [],
+    products: [],
+  });
+  const [productId, setProductId] = useState("");
+  const [productStaffId, setProductStaffId] = useState("");
+  const [productQuantity, setProductQuantity] = useState(1);
   const [customerSummary, setCustomerSummary] = useState(null);
   const [form, setForm] = useState({
     customerName: "",
@@ -65,10 +66,10 @@ const JobCartDetails = () => {
     invoiceType: "BILL_OF_SUPPLY",
     status: "ISSUED",
     discountAmount: 0,
-    processingFeeAmount: 0,
-    taxPercent: 0,
     billingNote: "",
   });
+  const [payments, setPayments] = useState([{ method: "CASH", amount: "" }]);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
@@ -91,15 +92,20 @@ const JobCartDetails = () => {
         invoiceType: next.invoice?.invoiceType || "BILL_OF_SUPPLY",
         status: next.invoice?.status === "DRAFT" ? "DRAFT" : "ISSUED",
         discountAmount: 0,
-        processingFeeAmount: Number(next.invoice?.processingFeeAmount || 0),
-        taxPercent: Number(next.invoice?.items?.[0]?.taxPercent || 0),
         billingNote: next.invoice?.billingNote || "",
       });
       const referenceResponse = await salonApi.jobCarts.references({
         ...(next.salonId ? { salonId: next.salonId } : {}),
         ...(next.branchId ? { branchId: next.branchId } : {}),
       });
-      setRefs(referenceResponse.data || { staff: [], services: [] });
+      setRefs(
+        referenceResponse.data || {
+          staff: [],
+          services: [],
+          packages: [],
+          products: [],
+        }
+      );
       const summaryResponse = await salonApi.jobCarts.customerSummary({
         customerId: next.customerId,
       });
@@ -166,6 +172,16 @@ const JobCartDetails = () => {
         )
     );
   }, [cart?.items, refs.packages]);
+  const availableProducts = useMemo(() => {
+    const existing = new Set(
+      (cart?.items || [])
+        .filter((item) => item.itemType === "PRODUCT")
+        .map((item) => item.productId)
+    );
+    return (refs.products || []).filter(
+      (product) => !existing.has(product.id)
+    );
+  }, [cart?.items, refs.products]);
   const standaloneServiceItems = useMemo(
     () =>
       (cart?.items || []).filter(
@@ -223,23 +239,32 @@ const JobCartDetails = () => {
     );
   };
 
-  const confirm = () => {
-    if (
-      !window.confirm(
-        "Confirm this job cart? This completes the appointment, deducts service consumables and finalizes the invoice."
-      )
-    ) {
-      return;
-    }
-    run(() =>
-      salonApi.jobCarts.confirm(id, {
+  const confirm = async () => {
+    setWorking(true);
+    setError("");
+    try {
+      await salonApi.jobCarts.confirm(id, {
         ...billingForm,
         discountAmount: Number(billingForm.discountAmount || 0),
-        processingFeeAmount: Number(billingForm.processingFeeAmount || 0),
-        taxPercent: Number(billingForm.taxPercent || 0),
         billingNote: billingForm.billingNote || null,
-      })
-    );
+        ...(billingForm.status === "DRAFT" || !paymentRows.length
+          ? {}
+          : { payments: paymentRows }),
+      });
+      setConfirmOpen(false);
+      await load();
+    } catch (confirmError) {
+      // A retry after the server already committed reports the cart as no
+      // longer active. The bill did go through, so show it instead of an error.
+      if (/not active|already|mutable/i.test(confirmError.message || "")) {
+        setConfirmOpen(false);
+        await load();
+      } else {
+        setError(confirmError.message);
+      }
+    } finally {
+      setWorking(false);
+    }
   };
 
   const cancel = () => {
@@ -262,26 +287,109 @@ const JobCartDetails = () => {
   const subtotalAmount = Number(invoice?.subtotalAmount || 0);
   const manualDiscount = active ? Number(billingForm.discountAmount || 0) : 0;
   const membershipPercent = Number(cart?.customer?.membership?.discountPercentage || 0);
+  const serviceGstRate = Number(cart?.salon?.serviceGstRate || 0);
+  const productGstRate = Number(cart?.salon?.productGstRate || 0);
+  const gstApplies =
+    Boolean(cart?.salon?.gstEnabled) &&
+    billingForm.invoiceType === "GST_INVOICE";
+  const productGross = (invoice?.items || [])
+    .filter((item) => item.itemType === "PRODUCT")
+    .reduce(
+      (sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0),
+      0
+    );
+  // Products are retail: the membership never discounts them. Services and
+  // package sales are the eligible base, matching calculateInvoiceGst.
+  const membershipEligible = Math.max(subtotalAmount - productGross, 0);
   const membershipDiscount = active
-    ? Math.min(
-        subtotalAmount * (membershipPercent / 100),
-        Math.max(subtotalAmount - manualDiscount, 0)
+    ? Math.max(
+        Math.min(
+          membershipEligible * (membershipPercent / 100),
+          membershipEligible - manualDiscount
+        ),
+        0
       )
-    : Number(invoice?.discountAmount || 0);
+    : Number(invoice?.membershipDiscountAmount || 0);
   const discountTotal = active
     ? Math.min(manualDiscount + membershipDiscount, subtotalAmount)
     : Number(invoice?.discountAmount || 0);
-  const processingFee = active
-    ? Number(billingForm.processingFeeAmount || 0)
-    : Number(invoice?.processingFeeAmount || 0);
-  const taxableAmount = Math.max(subtotalAmount - discountTotal, 0);
-  const taxAmount =
-    active && billingForm.invoiceType === "GST_INVOICE"
-      ? taxableAmount * (Number(billingForm.taxPercent || 0) / 100)
-      : Number(invoice?.taxAmount || 0);
+  // Membership comes off services only; the manual discount still spreads pro
+  // rata across every line the way the server allocates it.
+  const generalDiscount = Math.max(discountTotal - membershipDiscount, 0);
+  const productTaxable = active
+    ? Math.max(
+        productGross -
+          (subtotalAmount > 0
+            ? (productGross / subtotalAmount) * generalDiscount
+            : 0),
+        0
+      )
+    : Number(invoice?.productTaxableAmount || 0);
+  const taxableAmount = active
+    ? Math.max(subtotalAmount - discountTotal, 0)
+    : Number(invoice?.serviceTaxableAmount || 0) + productTaxable;
+  const serviceTaxable = active
+    ? Math.max(taxableAmount - productTaxable, 0)
+    : Number(invoice?.serviceTaxableAmount || 0);
+  const serviceTax = active
+    ? gstApplies
+      ? (serviceTaxable * serviceGstRate) / 100
+      : 0
+    : Number(invoice?.serviceGstAmount || 0);
+  const productTax = active
+    ? gstApplies
+      ? (productTaxable * productGstRate) / 100
+      : 0
+    : Number(invoice?.productGstAmount || 0);
+  const taxAmount = active
+    ? serviceTax + productTax
+    : Number(invoice?.taxAmount || 0);
+  const grossPayable = taxableAmount + taxAmount;
+  // Counter bills settle in whole rupees, so the server rounds the payable.
   const payableAmount = active
-    ? taxableAmount + processingFee + taxAmount
+    ? Math.round(grossPayable)
     : Number(invoice?.totalAmount || 0);
+  const roundOffAmount = active
+    ? payableAmount - grossPayable
+    : Number(invoice?.roundOffAmount || 0);
+
+  const paymentRows = payments
+    .filter((row) => Number(row.amount) > 0)
+    .map((row) => ({
+      method: row.method,
+      amount: Number(row.amount),
+      ...(row.customerMembershipId
+        ? { customerMembershipId: row.customerMembershipId }
+        : {}),
+    }));
+  const collectedAmount = paymentRows.reduce((sum, row) => sum + row.amount, 0);
+  const dueAmount = Math.max(payableAmount - collectedAmount, 0);
+  const walletBalance = Number(
+    customerSummary?.membership?.walletBalance ??
+      cart?.customer?.membership?.walletBalance ??
+      0
+  );
+  const walletRequested = paymentRows
+    .filter((row) => row.method === "MEMBERSHIP_WALLET")
+    .reduce((sum, row) => sum + row.amount, 0);
+  const walletShort = walletRequested > walletBalance;
+  const overCollected = collectedAmount > payableAmount + 0.001;
+
+  // A cart can both spend an existing package and sell a new one, so the two
+  // are listed apart on the receipt.
+  const usedPackages = (cart?.packageRedemptions || []).filter(
+    (usage) => usage.status !== "CANCELLED"
+  );
+  const soldPackages = (invoice?.items || []).filter(
+    (item) => item.itemType === "PACKAGE"
+  );
+
+  const setPaymentRow = (index, key, value) =>
+    setPayments((current) =>
+      current.map((row, position) =>
+        position === index ? { ...row, [key]: value } : row
+      )
+    );
   const packageCoveredAmount = (cart?.packageRedemptions || [])
     .filter((usage) => usage.status !== "CANCELLED")
     .flatMap((usage) => usage.items || [])
@@ -383,7 +491,7 @@ const JobCartDetails = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       {loading && !cart ? (
         <div className="text-center py-5">
           <Spinner color="primary" />
@@ -498,7 +606,7 @@ const JobCartDetails = () => {
 
             <div className="card card-bordered">
               <div className="card-inner">
-                <h5>Services & Packages</h5>
+                <h5>Services, Packages & Products</h5>
                 {active && standaloneServiceItems.length > 0 && (
                   <div className="border rounded p-3 mb-4">
                     <h6>Create Customer Custom Package</h6>
@@ -774,6 +882,85 @@ const JobCartDetails = () => {
                     </div>
                   </div>
                 )}
+                {active && (
+                  <div className="row g-2 mb-4">
+                    <div className="col-md-4">
+                      <Input
+                        type="select"
+                        value={productId}
+                        onChange={(event) => setProductId(event.target.value)}
+                      >
+                        <option value="">
+                          {refs.products?.length
+                            ? "Select a product"
+                            : "No retail products available"}
+                        </option>
+                        {availableProducts.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {product.name} — {formatMoney(product.sellingPrice)}{" "}
+                            ({product.currentStock} {product.unit} left)
+                          </option>
+                        ))}
+                      </Input>
+                    </div>
+                    <div className="col-md-2">
+                      <Input
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Qty"
+                        value={productQuantity}
+                        onChange={(event) =>
+                          setProductQuantity(event.target.value)
+                        }
+                      />
+                    </div>
+                    <div className="col-md-4">
+                      <Input
+                        type="select"
+                        value={productStaffId}
+                        onChange={(event) =>
+                          setProductStaffId(event.target.value)
+                        }
+                      >
+                        <option value="">Sold by (optional)</option>
+                        {refs.staff.map((member) => (
+                          <option key={member.id} value={member.id}>
+                            {member.name}
+                          </option>
+                        ))}
+                      </Input>
+                    </div>
+                    <div className="col-md-2 d-grid">
+                      <Button
+                        color="primary"
+                        outline
+                        disabled={!productId || working}
+                        onClick={() =>
+                          run(async () => {
+                            const quantity = Number(productQuantity || 1);
+                            if (!Number.isInteger(quantity) || quantity < 1) {
+                              throw new Error("Enter a whole quantity of 1 or more");
+                            }
+                            await salonApi.jobCarts.addItem(id, {
+                              itemType: "PRODUCT",
+                              productId,
+                              quantity,
+                              ...(productStaffId
+                                ? { staffId: productStaffId }
+                                : {}),
+                            });
+                            setProductId("");
+                            setProductStaffId("");
+                            setProductQuantity(1);
+                          })
+                        }
+                      >
+                        + Product
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 <div className="table-responsive">
                   <table className="table table-tranx">
                     <thead>
@@ -798,7 +985,15 @@ const JobCartDetails = () => {
                                     : ""}
                                 </div>
                               )}
-                              {item.itemType !== "PACKAGE" && item.staff?.name && (
+                              {item.itemType === "PRODUCT" && (
+                                <div className="small text-primary">
+                                  Product × {item.quantity}
+                                  {item.soldByStaff?.name
+                                    ? ` • Sold by ${item.soldByStaff.name}`
+                                    : ""}
+                                </div>
+                              )}
+                              {item.itemType === "SERVICE" && item.staff?.name && (
                                 <div className="small text-primary">
                                   Staff: {item.staff.name}
                                 </div>
@@ -807,12 +1002,18 @@ const JobCartDetails = () => {
                             <td>
                               {item.itemType === "PACKAGE"
                                 ? `${item.package?.validityDays || 0} days validity`
-                                : `${item.durationValue || 0} ${(
-                                    item.durationUnit || "MINUTES"
-                                  ).toLowerCase()}`}
+                                : item.itemType === "PRODUCT"
+                                  ? `${item.quantity} ${item.product?.unit || "PCS"}`
+                                  : `${item.durationValue || 0} ${(
+                                      item.durationUnit || "MINUTES"
+                                    ).toLowerCase()}`}
                             </td>
                             <td className="text-end">
-                              {formatMoney(item.price)}
+                              {formatMoney(
+                                item.itemType === "PRODUCT"
+                                  ? Number(item.price) * Number(item.quantity)
+                                  : item.price
+                              )}
                             </td>
                             {active && (
                               <td className="text-end">
@@ -839,7 +1040,7 @@ const JobCartDetails = () => {
                             colSpan={active ? 4 : 3}
                             className="text-center text-soft py-4"
                           >
-                            No services or packages added yet.
+                            No services, packages or products added yet.
                           </td>
                         </tr>
                       )}
@@ -966,6 +1167,10 @@ const JobCartDetails = () => {
                         {item.soldByStaffName
                           ? ` • Sold by ${item.soldByStaffName}`
                           : ""}
+                        {item.maxRedemptions !== null &&
+                        item.maxRedemptions !== undefined
+                          ? ` • ${item.remainingRedemptions} of ${item.maxRedemptions} redemptions left`
+                          : ""}
                       </div>
                     ))
                   ) : (
@@ -994,14 +1199,26 @@ const JobCartDetails = () => {
                               ? ` • ${balance.reservedQuantity} reserved`
                               : ""}
                           </div>
-                          {active && balance.remainingQuantity > 0 && (
+                          {active &&
+                            balance.remainingQuantity > 0 &&
+                            (item.remainingRedemptions === null ||
+                              item.remainingRedemptions === undefined ||
+                              item.remainingRedemptions > 0) && (
                             <div className="row g-1 mt-1">
                               <div className="col-4">
                                 <Input
                                   bsSize="sm"
                                   type="number"
                                   min="0"
-                                  max={balance.remainingQuantity}
+                                  max={
+                                    item.remainingRedemptions === null ||
+                                    item.remainingRedemptions === undefined
+                                      ? balance.remainingQuantity
+                                      : Math.min(
+                                          balance.remainingQuantity,
+                                          item.remainingRedemptions
+                                        )
+                                  }
                                   placeholder="Qty"
                                   value={
                                     redemptionSelections[balance.balanceId]
@@ -1045,6 +1262,9 @@ const JobCartDetails = () => {
                         </div>
                       ))}
                       {active &&
+                        (item.remainingRedemptions === null ||
+                          item.remainingRedemptions === undefined ||
+                          item.remainingRedemptions > 0) &&
                         (item.serviceBalances || []).some(
                           (balance) => balance.remainingQuantity > 0
                         ) && (
@@ -1086,31 +1306,78 @@ const JobCartDetails = () => {
               <div className="card-inner">
                 <h5>Invoice Summary</h5>
                 <div className="d-flex justify-content-between py-2 border-bottom">
-                  <span>Paid services / packages</span>
+                  <span>Paid services / packages / products</span>
                   <strong>{formatMoney(invoice?.subtotalAmount)}</strong>
                 </div>
                 <div className="d-flex justify-content-between py-2 border-bottom">
                   <span>Package-covered services</span>
                   <strong>{formatMoney(packageCoveredAmount)}</strong>
                 </div>
+                {membershipDiscount > 0 && (
+                  <div className="d-flex justify-content-between py-2 border-bottom text-success">
+                    <span>
+                      Membership discount
+                      {cart.customer?.membership?.name
+                        ? ` (${cart.customer.membership.name})`
+                        : ""}
+                      {membershipPercent > 0 && (
+                        <small className="text-soft d-block">
+                          {membershipPercent}% on services and packages
+                        </small>
+                      )}
+                    </span>
+                    <strong>-{formatMoney(membershipDiscount)}</strong>
+                  </div>
+                )}
                 <div className="d-flex justify-content-between py-2 border-bottom">
-                  <span>Membership / discount</span>
-                  <strong>-{formatMoney(discountTotal)}</strong>
+                  <span>Discount</span>
+                  <strong>-{formatMoney(generalDiscount)}</strong>
                 </div>
                 <div className="d-flex justify-content-between py-2 border-bottom">
-                  <span>Processing fee</span>
-                  <strong>{formatMoney(processingFee)}</strong>
+                  <span>Taxable value</span>
+                  <strong>{formatMoney(taxableAmount)}</strong>
                 </div>
                 <div className="d-flex justify-content-between py-2 border-bottom">
-                  <span>Tax</span>
+                  <span>
+                    Tax
+                    {gstApplies && (
+                      <small className="text-soft d-block">
+                        Services {serviceGstRate}% • Products {productGstRate}%
+                      </small>
+                    )}
+                  </span>
                   <strong>{formatMoney(taxAmount)}</strong>
                 </div>
+                {gstApplies && taxAmount > 0 && (
+                  <>
+                    <div className="d-flex justify-content-between py-1 small text-soft border-bottom">
+                      <span>
+                        Service tax on {formatMoney(serviceTaxable)} @{" "}
+                        {serviceGstRate}%
+                      </span>
+                      <span>{formatMoney(serviceTax)}</span>
+                    </div>
+                    <div className="d-flex justify-content-between py-1 small text-soft border-bottom">
+                      <span>
+                        Product tax on {formatMoney(productTaxable)} @{" "}
+                        {productGstRate}%
+                      </span>
+                      <span>{formatMoney(productTax)}</span>
+                    </div>
+                  </>
+                )}
                 <div className="d-flex justify-content-between py-2 border-bottom">
                   <span>Coupon</span>
                   <strong>
                     -{formatMoney(invoice?.couponDiscountAmount)}
                   </strong>
                 </div>
+                {Math.abs(roundOffAmount) >= 0.01 && (
+                  <div className="d-flex justify-content-between py-2 border-bottom text-soft">
+                    <span>Round off</span>
+                    <strong>{formatMoney(roundOffAmount)}</strong>
+                  </div>
+                )}
                 <div className="d-flex justify-content-between py-3 fs-5">
                   <span>Payable amount</span>
                   <strong>{formatMoney(payableAmount)}</strong>
@@ -1158,7 +1425,7 @@ const JobCartDetails = () => {
                           <option value="ISSUED">Issue immediately</option>
                         </Input>
                       </Col>
-                      <Col md="4">
+                      <Col md="6">
                         <Label className="form-label">Discount</Label>
                         <Input
                           type="number"
@@ -1173,39 +1440,20 @@ const JobCartDetails = () => {
                           }
                         />
                       </Col>
-                      <Col md="4">
-                        <Label className="form-label">Processing fee</Label>
+                      <Col md="6">
+                        <Label className="form-label">Tax (auto)</Label>
                         <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={billingForm.processingFeeAmount}
-                          onChange={(event) =>
-                            setBillingForm((current) => ({
-                              ...current,
-                              processingFeeAmount: event.target.value,
-                            }))
+                          plaintext
+                          readOnly
+                          className="ps-2"
+                          value={
+                            gstApplies
+                              ? `Services ${serviceGstRate}% • Products ${productGstRate}%`
+                              : cart.salon?.gstEnabled
+                                ? "Not applied on bill of supply"
+                                : "GST disabled for this salon"
                           }
                         />
-                      </Col>
-                      <Col md="4">
-                        <Label className="form-label">Tax</Label>
-                        <Input
-                          type="select"
-                          value={billingForm.taxPercent}
-                          onChange={(event) =>
-                            setBillingForm((current) => ({
-                              ...current,
-                              taxPercent: event.target.value,
-                            }))
-                          }
-                        >
-                          {TAX_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </Input>
                       </Col>
                       <Col xs="12">
                         <Label className="form-label">Billing note</Label>
@@ -1227,6 +1475,145 @@ const JobCartDetails = () => {
                         )}
                       </Col>
                     </Row>
+                  </div>
+                )}
+
+                {active && billingForm.status !== "DRAFT" && (
+                  <div className="border rounded p-3 mb-4">
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <h6 className="mb-0">Payment</h6>
+                      <span className="small text-soft">
+                        Due {formatMoney(dueAmount)}
+                      </span>
+                    </div>
+                    {payments.map((row, index) => (
+                      <Row className="g-2 mb-2 align-items-end" key={index}>
+                        <Col xs="6">
+                          <Input
+                            type="select"
+                            value={row.method}
+                            onChange={(event) =>
+                              setPaymentRow(index, "method", event.target.value)
+                            }
+                          >
+                            <option value="CASH">Cash</option>
+                            <option value="CARD">Card</option>
+                            <option value="UPI">UPI</option>
+                            <option value="GPAY">GPay</option>
+                            <option value="PAYTM">Paytm</option>
+                            <option value="PHONEPE">PhonePe</option>
+                            <option value="MEMBERSHIP_WALLET">
+                              Membership{" "}
+                              {cart.customer?.membership?.name
+                                ? `(${cart.customer.membership.name})`
+                                : "wallet"}
+                            </option>
+                            <option value="OTHER">Other</option>
+                          </Input>
+                        </Col>
+                        <Col xs="4">
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Amount"
+                            value={row.amount}
+                            onChange={(event) =>
+                              setPaymentRow(index, "amount", event.target.value)
+                            }
+                          />
+                        </Col>
+                        <Col xs="2">
+                          <Button
+                            color="danger"
+                            outline
+                            className="w-100"
+                            disabled={payments.length === 1}
+                            onClick={() =>
+                              setPayments((current) =>
+                                current.filter((_, at) => at !== index)
+                              )
+                            }
+                          >
+                            <Icon name="trash" />
+                          </Button>
+                        </Col>
+                      </Row>
+                    ))}
+                    <div className="d-flex gap-2 mb-2">
+                      <Button
+                        color="primary"
+                        outline
+                        size="sm"
+                        disabled={payments.length >= 10}
+                        onClick={() =>
+                          setPayments((current) => [
+                            ...current,
+                            { method: "CASH", amount: "" },
+                          ])
+                        }
+                      >
+                        Add split
+                      </Button>
+                      <Button
+                        color="primary"
+                        outline
+                        size="sm"
+                        onClick={() =>
+                          setPayments((current) =>
+                            current.map((row, index) =>
+                              index === 0
+                                ? {
+                                    ...row,
+                                    amount: String(
+                                      Math.max(
+                                        payableAmount -
+                                          current
+                                            .filter((_, at) => at !== 0)
+                                            .reduce(
+                                              (sum, other) =>
+                                                sum + Number(other.amount || 0),
+                                              0
+                                            ),
+                                        0
+                                      )
+                                    ),
+                                  }
+                                : row
+                            )
+                          )
+                        }
+                      >
+                        Fill balance
+                      </Button>
+                    </div>
+                    <div className="small text-soft">
+                      Collected {formatMoney(collectedAmount)} of{" "}
+                      {formatMoney(payableAmount)}
+                      {walletRequested > 0 && (
+                        <>
+                          <br />
+                          Wallet available: {formatMoney(walletBalance)}
+                        </>
+                      )}
+                    </div>
+                    {walletShort && (
+                      <Alert color="warning" className="mt-2 mb-0 py-2 small">
+                        Wallet has only {formatMoney(walletBalance)}. Reduce it
+                        and collect the rest by another method.
+                      </Alert>
+                    )}
+                    {overCollected && (
+                      <Alert color="danger" className="mt-2 mb-0 py-2 small">
+                        Collected more than the payable amount.
+                      </Alert>
+                    )}
+                    {!overCollected && dueAmount > 0 && collectedAmount > 0 && (
+                      <Alert color="info" className="mt-2 mb-0 py-2 small">
+                        {formatMoney(dueAmount)} will stay outstanding and the
+                        invoice is marked partially paid.
+                      </Alert>
+                    )}
                   </div>
                 )}
 
@@ -1279,11 +1666,16 @@ const JobCartDetails = () => {
                   <div className="d-grid gap-2">
                     <Button
                       color="success"
-                      disabled={working || !cart.items.length}
-                      onClick={confirm}
+                      disabled={
+                        working ||
+                        !cart.items.length ||
+                        overCollected ||
+                        walletShort
+                      }
+                      onClick={() => setConfirmOpen(true)}
                     >
                       {working && <Spinner size="sm" className="me-1" />}
-                      Confirm Job Cart
+                      Confirm & Bill
                     </Button>
                     <Button
                       color="danger"
@@ -1293,6 +1685,139 @@ const JobCartDetails = () => {
                     >
                       Cancel Job Cart
                     </Button>
+                  </div>
+                ) : invoice ? (
+                  <div className="border rounded p-3 mb-3">
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <h6 className="mb-0">Receipt</h6>
+                      <StatusBadge status={invoice.paymentStatus} />
+                    </div>
+                    <div className="small text-soft mb-2">
+                      {invoice.invoiceCode}
+                      {invoice.issuedAt ? ` • ${formatDate(invoice.issuedAt)}` : ""}
+                    </div>
+                    {(invoice.items || []).map((item) => (
+                      <div
+                        className="d-flex justify-content-between small"
+                        key={item.id}
+                      >
+                        <span>
+                          {item.serviceName || item.description}
+                          {item.quantity > 1 ? ` x${item.quantity}` : ""}
+                          {Number(item.taxAmount) > 0 && (
+                            <span className="text-soft">
+                              {" "}
+                              (+{formatMoney(item.taxAmount)} @{" "}
+                              {Number(item.taxPercent)}%)
+                            </span>
+                          )}
+                        </span>
+                        <span>{formatMoney(item.lineTotal)}</span>
+                      </div>
+                    ))}
+                    <hr className="my-2" />
+                    <div className="d-flex justify-content-between small">
+                      <span>Subtotal</span>
+                      <span>{formatMoney(invoice.subtotalAmount)}</span>
+                    </div>
+                    {Number(invoice.membershipDiscountAmount) > 0 && (
+                      <div className="d-flex justify-content-between small text-success">
+                        <span>
+                          Membership discount
+                          {cart.customer?.membership?.name
+                            ? ` (${cart.customer.membership.name})`
+                            : ""}
+                        </span>
+                        <span>
+                          -{formatMoney(invoice.membershipDiscountAmount)}
+                        </span>
+                      </div>
+                    )}
+                    {Number(invoice.serviceGstAmount) > 0 && (
+                      <div className="d-flex justify-content-between small">
+                        <span>Service tax</span>
+                        <span>{formatMoney(invoice.serviceGstAmount)}</span>
+                      </div>
+                    )}
+                    {Number(invoice.productGstAmount) > 0 && (
+                      <div className="d-flex justify-content-between small">
+                        <span>Product tax</span>
+                        <span>{formatMoney(invoice.productGstAmount)}</span>
+                      </div>
+                    )}
+                    {Math.abs(Number(invoice.roundOffAmount || 0)) >= 0.01 && (
+                      <div className="d-flex justify-content-between small text-soft">
+                        <span>Round off</span>
+                        <span>{formatMoney(invoice.roundOffAmount)}</span>
+                      </div>
+                    )}
+                    <div className="d-flex justify-content-between fw-bold">
+                      <span>Total</span>
+                      <span>{formatMoney(invoice.totalAmount)}</span>
+                    </div>
+                    {(invoice.payments || []).map((payment) => (
+                      <div
+                        className="d-flex justify-content-between small"
+                        key={payment.id}
+                      >
+                        <span className="text-capitalize">
+                          {payment.method === "MEMBERSHIP_WALLET"
+                            ? "Membership"
+                            : payment.method.replace(/_/g, " ").toLowerCase()}
+                          {payment.method === "MEMBERSHIP_WALLET" &&
+                          cart.customer?.membership?.name
+                            ? ` — ${cart.customer.membership.name}`
+                            : ""}
+                        </span>
+                        <span>{formatMoney(payment.amount)}</span>
+                      </div>
+                    ))}
+                    {Number(invoice.balanceAmount) > 0 && (
+                      <div className="d-flex justify-content-between small text-danger">
+                        <span>Outstanding</span>
+                        <span>{formatMoney(invoice.balanceAmount)}</span>
+                      </div>
+                    )}
+                    {usedPackages.length > 0 && (
+                      <>
+                        <hr className="my-2" />
+                        <div className="small fw-bold mb-1">Packages used</div>
+                        {usedPackages.map((usage) => (
+                          <div className="small text-soft" key={usage.id}>
+                            {usage.customerPackage?.packageNameSnapshot}
+                            {(usage.items || []).map((item) => (
+                              <div key={item.id}>
+                                {item.serviceNameSnapshot} x{item.quantity}
+                                {item.remainingQuantity != null
+                                  ? ` — ${item.remainingQuantity} left`
+                                  : ""}
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    {soldPackages.length > 0 && (
+                      <>
+                        <hr className="my-2" />
+                        <div className="small fw-bold mb-1">Packages sold</div>
+                        {soldPackages.map((item) => (
+                          <div className="small text-soft" key={item.id}>
+                            {item.serviceName} — {formatMoney(item.lineTotal)}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    {canOpenInvoice && (
+                      <Link
+                        to={`/billing/invoices/${invoice.id}`}
+                        className="d-block mt-3"
+                      >
+                        <Button color="primary" block>
+                          Open Invoice / Payment
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 ) : invoice && canOpenInvoice ? (
                   <Link to={`/billing/invoices/${invoice.id}`}>
@@ -1313,6 +1838,95 @@ const JobCartDetails = () => {
           </Col>
         </Row>
       ) : null}
+
+      <Modal
+        isOpen={confirmOpen}
+        toggle={() => !working && setConfirmOpen(false)}
+        size="md"
+      >
+        <ModalHeader toggle={() => !working && setConfirmOpen(false)}>
+          End job & bill
+        </ModalHeader>
+        <ModalBody>
+          <p className="text-soft">
+            This completes the appointment, deducts consumables and stock, uses
+            any reserved package sessions and issues the invoice.
+          </p>
+          <div className="border rounded p-3 mb-3">
+            <div className="d-flex justify-content-between">
+              <span>Subtotal</span>
+              <span>{formatMoney(subtotalAmount)}</span>
+            </div>
+            {membershipDiscount > 0 && (
+              <div className="d-flex justify-content-between text-success">
+                <span>
+                  Membership discount
+                  {cart?.customer?.membership?.name
+                    ? ` (${cart.customer.membership.name})`
+                    : ""}
+                </span>
+                <span>-{formatMoney(membershipDiscount)}</span>
+              </div>
+            )}
+            {manualDiscount > 0 && (
+              <div className="d-flex justify-content-between text-success">
+                <span>Discount</span>
+                <span>-{formatMoney(manualDiscount)}</span>
+              </div>
+            )}
+            {taxAmount > 0 && (
+              <div className="d-flex justify-content-between">
+                <span>Tax</span>
+                <span>{formatMoney(taxAmount)}</span>
+              </div>
+            )}
+            {Math.abs(roundOffAmount) >= 0.01 && (
+              <div className="d-flex justify-content-between text-soft">
+                <span>Round off</span>
+                <span>{formatMoney(roundOffAmount)}</span>
+              </div>
+            )}
+            <hr className="my-2" />
+            <div className="d-flex justify-content-between fw-bold">
+              <span>Payable</span>
+              <span>{formatMoney(payableAmount)}</span>
+            </div>
+            {paymentRows.map((row, index) => (
+              <div
+                className="d-flex justify-content-between small text-soft"
+                key={index}
+              >
+                <span>{row.method.replace(/_/g, " ").toLowerCase()}</span>
+                <span>{formatMoney(row.amount)}</span>
+              </div>
+            ))}
+            {dueAmount > 0 && (
+              <div className="d-flex justify-content-between text-danger">
+                <span>Outstanding</span>
+                <span>{formatMoney(dueAmount)}</span>
+              </div>
+            )}
+          </div>
+          {billingForm.status === "DRAFT" && (
+            <Alert color="warning" className="py-2 small">
+              Saved as a draft, so no payment is taken now.
+            </Alert>
+          )}
+          <div className="d-flex gap-2 justify-content-end">
+            <Button
+              color="light"
+              disabled={working}
+              onClick={() => setConfirmOpen(false)}
+            >
+              Keep job open
+            </Button>
+            <Button color="success" disabled={working} onClick={confirm}>
+              {working && <Spinner size="sm" className="me-1" />}
+              End job & bill
+            </Button>
+          </div>
+        </ModalBody>
+      </Modal>
     </PageShell>
   );
 };

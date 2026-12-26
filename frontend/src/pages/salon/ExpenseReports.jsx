@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
-import { Alert, Col, Input, Label, Row } from "reactstrap";
+import { Col, Input, Label, Row } from "reactstrap";
 import { Button } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { salonApi } from "@/services/salonApi";
 import { formatMoney } from "@/utils/salonFormat";
@@ -37,7 +38,7 @@ const ExpenseReports = () => {
   return (
     <PageShell title="Expense reports" description="Expense totals grouped by category, month, and branch."
       tools={<ReportExportButtons reportType="expenses" filters={filters} />}>
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-4"><div className="card-inner"><Row className="g-3 align-items-end">
         <Col md="4"><Label>From</Label><Input type="date" value={filters.from} onChange={(event) => setFilters((current) => ({ ...current, from: event.target.value }))} /></Col>
         <Col md="4"><Label>To</Label><Input type="date" value={filters.to} onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))} /></Col>

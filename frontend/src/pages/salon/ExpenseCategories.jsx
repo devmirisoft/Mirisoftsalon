@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Form,
   FormGroup,
   Input,
@@ -13,6 +12,7 @@ import {
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { useAuth } from "@/auth/AuthContext";
@@ -140,7 +140,7 @@ const ExpenseCategories = () => {
         </>
       )}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-4">
         <div className="card-inner d-flex flex-wrap align-items-center gap-3">
           <div className="form-control-wrap flex-grow-1" style={{ maxWidth: 360 }}>

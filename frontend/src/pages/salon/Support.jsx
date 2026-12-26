@@ -1,13 +1,13 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Modal,
   ModalBody,
   ModalHeader,
   Spinner,
 } from "reactstrap";
 import { Button } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import DataGrid from "@/components/salon/DataGrid";
 import SchemaModal from "@/components/salon/SchemaModal";
@@ -205,7 +205,7 @@ const Support = () => {
         setAction("create");
       }}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         rows={tickets}
         loading={loading}

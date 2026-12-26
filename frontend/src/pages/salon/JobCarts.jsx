@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Alert, Col, Input, Label, Row } from "reactstrap";
+import { Col, Input, Label, Row } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { salonApi } from "@/services/salonApi";
@@ -87,7 +88,7 @@ const JobCarts = () => {
       actionLabel="New Job Cart"
       onAction={() => navigate("/job-carts/create")}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       <div className="card card-bordered mb-4">
         <div className="card-inner">

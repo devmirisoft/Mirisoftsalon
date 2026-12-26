@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types, react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Col, Form, FormGroup, Input, Label, Row, Spinner } from "reactstrap";
+import { Col, Form, FormGroup, Input, Label, Row, Spinner } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "./PageShell";
 import DataGrid from "./DataGrid";
 import { useAuth } from "@/auth/AuthContext";
@@ -158,8 +159,8 @@ const InventoryTransactionPage = ({ mode }) => {
       title={purchase ? "Purchase products" : "Retail products"}
       description={purchase ? "Receive vendor stock into inventory." : "Sell retail products to customers and reduce stock."}
     >
-      {error && <Alert color="danger">{error}</Alert>}
-      {message && <Alert color="success">{message}</Alert>}
+      <ToastMessage message={error} clear={setError} />
+      <ToastMessage message={message} clear={setMessage} type="success" />
       <div className="card card-bordered mb-4">
         <div className="card-inner">
           <Form onSubmit={submit}>

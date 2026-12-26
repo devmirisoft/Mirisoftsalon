@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Input, Label, Spinner, Table } from "reactstrap";
+import { Button, Input, Label, Spinner, Table } from "reactstrap";
 import { useAuth } from "@/auth/AuthContext";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import RowActionsMenu from "@/components/salon/RowActionsMenu";
 import StatusBadge from "@/components/salon/StatusBadge";
@@ -361,8 +362,8 @@ const ShiftRoster = () => {
       title="Shift Roster"
       description="Weekly availability, date-specific blocks, approved leave, and bookable-slot preview."
     >
-      {error && <Alert color="danger">{error}</Alert>}
-      {message && <Alert color="success">{message}</Alert>}
+      <ToastMessage message={error} clear={setError} />
+      <ToastMessage message={message} clear={setMessage} type="success" />
 
       <div className="card card-bordered mb-4">
         <div className="card-inner d-flex flex-wrap gap-3 align-items-end">

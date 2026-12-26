@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import Select from "react-select";
 import CreatableSelect from "react-select/creatable";
 import {
-  Alert,
   Col,
   Form,
   FormGroup,
@@ -17,6 +16,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { useAuth } from "@/auth/AuthContext";
 import { salonApi } from "@/services/salonApi";
@@ -644,7 +644,7 @@ const JobCartCreate = () => {
         </Button>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <Form onSubmit={submit}>
         <Row className="g-4">
           <Col lg="8">
@@ -684,7 +684,18 @@ const JobCartCreate = () => {
                 <Row>
                   <Col md="6">
                     <FormGroup>
-                      <Label>Phone Number</Label>
+                      <Label>
+                        Phone Number
+                        {customerSummary?.customerId && (
+                          <Link
+                            to={`/customers/${customerSummary.customerId}`}
+                            className="ms-1"
+                            title="Open customer profile"
+                          >
+                            <Icon name="arrow-right-circle" />
+                          </Link>
+                        )}
+                      </Label>
                       <div className="position-relative">
                       <Input
                         required
@@ -744,7 +755,18 @@ const JobCartCreate = () => {
                   </Col>
                   <Col md="6">
                     <FormGroup>
-                      <Label>Customer</Label>
+                      <Label>
+                        Customer
+                        {customerSummary?.customerId && (
+                          <Link
+                            to={`/customers/${customerSummary.customerId}`}
+                            className="ms-1"
+                            title="Open customer profile"
+                          >
+                            <Icon name="arrow-right-circle" />
+                          </Link>
+                        )}
+                      </Label>
                       <div className="d-flex align-items-start gap-2">
                         <div className="flex-grow-1" style={{ minWidth: 0 }}>
                           <CreatableSelect

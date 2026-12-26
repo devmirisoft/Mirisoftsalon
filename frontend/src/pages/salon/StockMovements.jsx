@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
-import { Alert, Col, Input, Label, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap";
+import { Col, Input, Label, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import StatusBadge from "@/components/salon/StatusBadge";
@@ -53,7 +54,7 @@ const StockMovements = () => {
       description="Audit every inventory change and quickly spot products that need replenishment."
       tools={canManage ? <Button color="primary" onClick={() => setManualOpen(true)}><Icon name="plus" /> Manual movement</Button> : null}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <Nav tabs className="mb-4">
         <NavItem><NavLink href="#movements" active={tab === "movements"} onClick={(e) => { e.preventDefault(); setTab("movements"); }}>Stock movements</NavLink></NavItem>
         <NavItem><NavLink href="#low-stock" active={tab === "low"} onClick={(e) => { e.preventDefault(); setTab("low"); }}>Low stock <span className="badge bg-danger ms-1">{lowStock.length}</span></NavLink></NavItem>

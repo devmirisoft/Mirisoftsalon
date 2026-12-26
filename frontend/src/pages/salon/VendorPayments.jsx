@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
-import { Alert } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import { useAuth } from "@/auth/AuthContext";
@@ -50,7 +50,7 @@ const VendorPayments = () => {
       description="Record full or partial payments against product purchases."
       tools={<Button color="primary" onClick={() => setOpen(true)}><Icon name="plus" /> Record payment</Button>}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         loading={loading}
         rows={rows}

@@ -76,7 +76,21 @@ export type AppointmentListFilters = {
   status?: AppointmentStatus;
   dateFrom?: Date;
   dateTo?: Date;
+  excludeJobCarts?: boolean;
 };
+
+export type AppointmentListPage = {
+  skip?: number;
+  take?: number;
+  sort?: "asc" | "desc";
+};
+
+// id breaks startTime ties so rows cannot repeat or go missing between pages.
+const listPage = ({ sort = "asc", skip, take }: AppointmentListPage = {}) => ({
+  orderBy: [{ startTime: sort }, { id: sort }],
+  ...(skip !== undefined ? { skip } : {}),
+  ...(take !== undefined ? { take } : {}),
+});
 
 // "me" is the caller's own staff profile (the "My jobs" filter). A user with
 // no staff profile matches nothing rather than everything.
@@ -101,6 +115,7 @@ export const appointmentListWhere = (
   ...(filters?.staffId ? appointmentStaffWhere(filters.staffId) : {}),
   ...(filters?.customerId ? { customerId: filters.customerId } : {}),
   ...(filters?.status ? { status: filters.status } : {}),
+  ...(filters?.excludeJobCarts ? { walkInJobCart: false } : {}),
   ...(filters?.dateFrom || filters?.dateTo
     ? {
         startTime: {
@@ -242,7 +257,13 @@ export const AppointmentModel = {
     return tx ? run(tx) : prisma.$transaction(run);
   },
 
-  findAll: async (filters?: AppointmentListFilters) => {
+  count: async (filters?: AppointmentListFilters, salonId?: string) => {
+    return prisma.appointment.count({
+      where: { ...(salonId ? { salonId } : {}), ...appointmentListWhere(filters) },
+    });
+  },
+
+  findAll: async (filters?: AppointmentListFilters, page?: AppointmentListPage) => {
     return prisma.appointment.findMany({
       where: appointmentListWhere(filters),
       include: {
@@ -290,13 +311,15 @@ export const AppointmentModel = {
           },
         },
       },
-      orderBy: {
-        startTime: "asc",
-      },
+      ...listPage(page),
     });
   },
 
-  findBySalon: async (salonId: string, filters?: AppointmentListFilters) => {
+  findBySalon: async (
+    salonId: string,
+    filters?: AppointmentListFilters,
+    page?: AppointmentListPage
+  ) => {
     return prisma.appointment.findMany({
       where: { salonId, ...appointmentListWhere(filters) },
       include: {
@@ -339,9 +362,7 @@ export const AppointmentModel = {
           },
         },
       },
-      orderBy: {
-        startTime: "asc",
-      },
+      ...listPage(page),
     });
   },
 

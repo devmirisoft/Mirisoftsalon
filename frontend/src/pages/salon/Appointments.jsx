@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import DatePicker from "react-datepicker";
@@ -38,6 +38,7 @@ const STATUSES = [
   "NO_SHOW",
 ];
 
+const CHUNK_SIZE = 10;
 const EMPTY_FILTERS = { from: "", to: "", status: "", staffId: "", q: "" };
 const BRANCH_LOCKED_ROLES = ["BRANCH_MANAGER", "RECEPTIONIST", "STAFF"];
 
@@ -81,6 +82,11 @@ const Appointments = () => {
     staff: [],
     services: [],
   });
+  // Dates the calendar is showing; only these are fetched.
+  const [range, setRange] = useState(null);
+  // STAFF cannot read /api/staff, so their picker is built from appointments.
+  const [seenStaff, setSeenStaff] = useState([]);
+  const loadRun = useRef(0);
   // The toolbar applies as you change it: dates/status/staff refetch, the
   // name/phone box filters what is already loaded.
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -109,19 +115,72 @@ const Appointments = () => {
     [filters.from, filters.staffId, filters.status, filters.to]
   );
 
+  const rememberStaff = useCallback((rows) => {
+    setSeenStaff((current) => {
+      const byId = new Map(current.map((member) => [member.id, member]));
+      rows.forEach((row) => {
+        if (row.staff?.id) byId.set(row.staff.id, row.staff);
+      });
+      return byId.size === current.length ? current : Array.from(byId.values());
+    });
+  }, []);
+
+  // Fetches the visible dates a chunk at a time, drawing each as it arrives.
+  // It keeps going to the end, as a half-loaded day would look free to book.
   const load = useCallback(async () => {
+    if (!range) return;
+    const run = ++loadRun.current;
     setLoading(true);
     setError("");
+    // The date filter can only narrow what is on screen. ISO dates sort as text.
+    const filterFrom = query.from || query.to || range.from;
+    const filterTo = query.to || query.from || range.to;
+    const from = filterFrom > range.from ? filterFrom : range.from;
+    const to = filterTo < range.to ? filterTo : range.to;
     try {
-      const response = await salonApi.appointments.list(query);
-      // Job carts share the appointment table but live on their own pages.
-      setAppointments((response.data || []).filter((row) => !row.walkInJobCart));
+      if (from > to) {
+        setAppointments([]);
+        return;
+      }
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const response = await salonApi.appointments.list({
+          ...query,
+          from,
+          to,
+          page,
+          limit: CHUNK_SIZE,
+          // Job carts share the appointment table but live on their own pages.
+          excludeJobCarts: true,
+        });
+        // A newer load has taken over, so drop this one.
+        if (run !== loadRun.current) return;
+        const rows = response.data || [];
+        const isFirst = page === 1;
+        setAppointments((current) => {
+          if (isFirst) return rows;
+          const seen = new Set(current.map((item) => item.id));
+          return [...current, ...rows.filter((item) => !seen.has(item.id))];
+        });
+        rememberStaff(rows);
+        totalPages = response.pagination.totalPages;
+        page += 1;
+      } while (page <= totalPages);
     } catch (loadError) {
-      setError(loadError.message);
+      if (run === loadRun.current) setError(loadError.message);
     } finally {
-      setLoading(false);
+      if (run === loadRun.current) setLoading(false);
     }
-  }, [query]);
+  }, [query, range, rememberStaff]);
+
+  const changeRange = useCallback((from, to) => {
+    setRange((current) =>
+      current?.from === from && current?.to === to ? current : { from, to }
+    );
+    // Its appointments are no longer loaded, so the day panel would look empty.
+    setSelectedDay((day) => (day && (day < from || day > to) ? "" : day));
+  }, []);
 
   const loadRefs = useCallback(async () => {
     const [salons, branches, customers, staff, services] =
@@ -153,6 +212,14 @@ const Appointments = () => {
   useEffect(() => {
     loadRefs();
   }, [loadRefs]);
+
+  useEffect(() => {
+    if (user?.role !== "STAFF") return;
+    salonApi.appointments
+      .list({ page: 1, limit: CHUNK_SIZE, sort: "desc" })
+      .then((response) => rememberStaff(response.data || []))
+      .catch(() => {}); // The visible appointments still fill the picker.
+  }, [rememberStaff, user?.role]);
 
   const openAction = (type, row = null, defaults = {}) => {
     if (type === "create") setAppointmentDefaults(defaults);
@@ -225,10 +292,8 @@ const Appointments = () => {
         `Job cart ${response.data.jobCartId || ""} created. Appointment checked in.`
       );
       // Stay here: the details swap to View / Edit Job Cart once refreshed.
-      const [fresh] = await Promise.all([
-        salonApi.appointments.get(appointment.id),
-        load(),
-      ]);
+      load();
+      const fresh = await salonApi.appointments.get(appointment.id);
       setDetails(fresh.data);
     } catch (createError) {
       setError(createError.message);
@@ -255,20 +320,13 @@ const Appointments = () => {
     try {
       await salonApi.appointments.remove(row.id);
       setDetails(null);
-      await load();
+      load();
     } catch (deleteError) {
       setError(deleteError.message);
     }
   };
 
-  const availableStaff = useMemo(() => {
-    if (refs.staff.length) return refs.staff;
-    const byId = new Map();
-    appointments.forEach((appointment) => {
-      if (appointment.staff?.id) byId.set(appointment.staff.id, appointment.staff);
-    });
-    return Array.from(byId.values());
-  }, [appointments, refs.staff]);
+  const availableStaff = refs.staff.length ? refs.staff : seenStaff;
 
   // Name/phone search runs over the loaded set, so it costs no round trip.
   const visible = useMemo(() => {
@@ -530,43 +588,48 @@ const Appointments = () => {
         </div>
       </div>
 
-      {loading ? (
-        <div className="card card-bordered">
-          <div className="card-inner text-center py-5">
-            <Spinner color="primary" />
-            <p className="text-soft mt-2 mb-0">Loading appointment calendar…</p>
-          </div>
-        </div>
-      ) : (
-        <div className="appt-board">
-          <AppointmentCalendar
-            appointments={visible}
-            onAppointmentClick={viewDetails}
-            onDateSelect={onCalendarDate}
-            selectedDate={selectedDay}
-            onDateChange={setSelectedDay}
-            focusDate={filters.from}
-            staff={boardStaff}
-            onSlotClick={(slot, member) =>
-              openCalendarBooking({ date: slot, allDay: false }, member.id)
+      {/* The calendar stays mounted while loading: it decides which dates load. */}
+      <div
+        className="d-flex align-items-center text-soft mb-2"
+        role="status"
+        style={{ minHeight: "1.5rem" }}
+      >
+        {loading && (
+          <>
+            <Spinner size="sm" color="primary" className="me-2" />
+            Loading appointments…
+          </>
+        )}
+      </div>
+      <div className="appt-board">
+        <AppointmentCalendar
+          appointments={visible}
+          onAppointmentClick={viewDetails}
+          onDateSelect={onCalendarDate}
+          selectedDate={selectedDay}
+          onDateChange={setSelectedDay}
+          focusDate={filters.from}
+          onRangeChange={changeRange}
+          staff={boardStaff}
+          onSlotClick={(slot, member) =>
+            openCalendarBooking({ date: slot, allDay: false }, member.id)
+          }
+        />
+        {selectedDay && (
+          <AppointmentDayPanel
+            date={selectedDay}
+            appointments={dayAppointments}
+            onClose={() => setSelectedDay("")}
+            onSelect={viewDetails}
+            onAdd={() =>
+              openCalendarBooking({
+                date: new Date(`${selectedDay}T00:00`),
+                allDay: true,
+              })
             }
           />
-          {selectedDay && (
-            <AppointmentDayPanel
-              date={selectedDay}
-              appointments={dayAppointments}
-              onClose={() => setSelectedDay("")}
-              onSelect={viewDetails}
-              onAdd={() =>
-                openCalendarBooking({
-                  date: new Date(`${selectedDay}T00:00`),
-                  allDay: true,
-                })
-              }
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <AppointmentBookingModal
         isOpen={action === "create" || action === "services"}
@@ -603,7 +666,7 @@ const Appointments = () => {
             response = await salonApi.appointments.create(payload);
           }
           if (response?.warning) toast.warning(response.warning);
-          await load();
+          load();
         }}
       />
       {formConfig && (
@@ -616,7 +679,7 @@ const Appointments = () => {
           submitLabel={formConfig.submitLabel}
           onSubmit={async (values) => {
             await formConfig.submit(values);
-            await load();
+            load();
             setAction(null);
             if (action === "status" && values.status === "COMPLETED") {
               await viewDetails(selected);

@@ -15,6 +15,7 @@ import {
 import { prisma } from "../../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { buildBusinessCode } from "../../utils/business-id.js";
+import { paginationMeta, parsePagination } from "../../utils/pagination.js";
 import { reverseAppointmentConsumables } from "../stock/appointmentConsumableReversal.service.js";
 import { reverseUsedPackageUsagesForAppointment } from "../packages/package.service.js";
 import { serviceUsageSchema } from "../stock/serviceUsage.service.js";
@@ -506,7 +507,41 @@ export const createAppointment = async (req: Request, res: Response) => {
 
 export const getAppointments = async (req: Request, res: Response) => {
     try {
-        const { branchId, staffId, customerId, status, date, from, to } = req.query;
+        const {
+            branchId,
+            staffId,
+            customerId,
+            status,
+            date,
+            from,
+            to,
+            sort,
+            excludeJobCarts,
+        } = req.query;
+
+        // Paging is opt-in: dashboard and billing still need the full list.
+        const pagination =
+            req.query.page !== undefined || req.query.limit !== undefined
+                ? parsePagination(req.query)
+                : null;
+        if (pagination && "error" in pagination) {
+            return res.status(400).json({
+                success: false,
+                message: pagination.error,
+            });
+        }
+        const listPage = {
+            sort: sort === "desc" ? ("desc" as const) : ("asc" as const),
+            ...(pagination
+                ? { skip: pagination.skip, take: pagination.limit }
+                : {}),
+        };
+        const paginationFor = (total: number) =>
+            pagination
+                ? { pagination: paginationMeta(pagination.page, pagination.limit, total) }
+                : {};
+        // Sweeping between pages could change statuses mid-list and shift rows.
+        const isFirstPage = !pagination || pagination.page === 1;
 
         if (from && to && String(from) > String(to)) {
             return res.status(400).json({
@@ -530,6 +565,7 @@ export const getAppointments = async (req: Request, res: Response) => {
             ...(listStaffId ? { staffId: listStaffId } : {}),
             ...(customerId ? { customerId: String(customerId) } : {}),
             ...(status ? { status: String(status) as AppointmentStatus } : {}),
+            ...(excludeJobCarts === "true" ? { excludeJobCarts: true } : {}),
         };
 
         const dateRangeIn = {
@@ -538,18 +574,25 @@ export const getAppointments = async (req: Request, res: Response) => {
         };
 
         if (req.user?.role === "SUPER_ADMIN") {
-            await sweepLateAppointments({ timezone: "Asia/Kolkata", ...(branchId ? { branchId: String(branchId) } : {}) });
-            const appointments = await AppointmentModel.findAll({
+            if (isFirstPage) {
+                await sweepLateAppointments({ timezone: "Asia/Kolkata", ...(branchId ? { branchId: String(branchId) } : {}) });
+            }
+            const filters = {
                 ...listFilters,
                 ...(branchId ? { branchId: String(branchId) } : {}),
                 // No single salon in scope, so fall back to the platform default zone.
                 ...getDateRange(dateRangeIn.from, dateRangeIn.to, "Asia/Kolkata"),
-            });
+            };
+            const [appointments, total] = await Promise.all([
+                AppointmentModel.findAll(filters, listPage),
+                pagination ? AppointmentModel.count(filters) : 0,
+            ]);
 
             return res.status(200).json({
                 success: true,
                 message: "Appointments fetched successfully",
                 data: appointments,
+                ...paginationFor(total),
             });
         }
 
@@ -575,12 +618,14 @@ export const getAppointments = async (req: Request, res: Response) => {
         }
 
         const salon = await SalonModel.findById(req.user.salonId);
-        await sweepLateAppointments({
-            salonId: req.user.salonId,
-            ...(listBranchId ? { branchId: listBranchId } : branchId ? { branchId: String(branchId) } : {}),
-            timezone: salon?.timezone ?? "Asia/Kolkata",
-        });
-        const appointments = await AppointmentModel.findBySalon(req.user.salonId, {
+        if (isFirstPage) {
+            await sweepLateAppointments({
+                salonId: req.user.salonId,
+                ...(listBranchId ? { branchId: listBranchId } : branchId ? { branchId: String(branchId) } : {}),
+                timezone: salon?.timezone ?? "Asia/Kolkata",
+            });
+        }
+        const filters = {
             ...(listBranchId
                 ? { branchId: listBranchId }
                 : branchId
@@ -592,12 +637,17 @@ export const getAppointments = async (req: Request, res: Response) => {
                 dateRangeIn.to,
                 salon?.timezone ?? "Asia/Kolkata"
             ),
-        });
+        };
+        const [appointments, total] = await Promise.all([
+            AppointmentModel.findBySalon(req.user.salonId, filters, listPage),
+            pagination ? AppointmentModel.count(filters, req.user.salonId) : 0,
+        ]);
 
         return res.status(200).json({
             success: true,
             message: "Appointments fetched successfully",
             data: appointments,
+            ...paginationFor(total),
         });
     } catch (error) {
         return res.status(500).json({

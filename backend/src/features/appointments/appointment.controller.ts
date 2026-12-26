@@ -14,6 +14,7 @@ import {
 } from "../audit-logs/audit-log.service.js";
 import { prisma } from "../../config/prisma.js";
 import { buildBusinessCode } from "../../utils/business-id.js";
+import { paginationMeta, parsePagination } from "../../utils/pagination.js";
 import { reverseAppointmentConsumables } from "../stock/appointmentConsumableReversal.service.js";
 import { reverseUsedPackageUsagesForAppointment } from "../packages/package.service.js";
 import {
@@ -352,7 +353,8 @@ export const createAppointment = async (req: Request, res: Response) => {
 
 export const getAppointments = async (req: Request, res: Response) => {
     try {
-        const { branchId, staffId, customerId, status, date } = req.query;
+        const { branchId, staffId, customerId, status, date, from, to, sort } =
+            req.query;
 
         if (status && !isValidAppointmentStatus(String(status))) {
             return res.status(400).json({
@@ -361,13 +363,62 @@ export const getAppointments = async (req: Request, res: Response) => {
             });
         }
 
+        // Paging is opt-in: dashboard and billing still need the full list.
+        const pagination =
+            req.query.page !== undefined || req.query.limit !== undefined
+                ? parsePagination(req.query)
+                : null;
+        if (pagination && "error" in pagination) {
+            return res.status(400).json({
+                success: false,
+                message: pagination.error,
+            });
+        }
+
+        const dateFrom = from ? new Date(String(from)) : undefined;
+        const dateTo = to ? new Date(String(to)) : undefined;
+        if (
+            Boolean(dateFrom) !== Boolean(dateTo) ||
+            (dateFrom && Number.isNaN(dateFrom.getTime())) ||
+            (dateTo && Number.isNaN(dateTo.getTime()))
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "from and to must both be valid dates",
+            });
+        }
+
+        const page = {
+            sort: sort === "desc" ? ("desc" as const) : ("asc" as const),
+            ...(pagination
+                ? { skip: pagination.skip, take: pagination.limit }
+                : {}),
+        };
+        const baseFilters = {
+            ...(branchId ? { branchId: String(branchId) } : {}),
+            ...(staffId ? { staffId: String(staffId) } : {}),
+            ...(customerId ? { customerId: String(customerId) } : {}),
+            ...(status ? { status: String(status) as AppointmentStatus } : {}),
+            ...(dateFrom && dateTo ? { dateFrom, dateTo } : {}),
+        };
+
         if (req.user?.role === "SUPER_ADMIN") {
-            const appointments = await AppointmentModel.findAll();
+            const filters = {
+                ...baseFilters,
+                ...getDateRange(date ? String(date) : undefined, "Asia/Kolkata"),
+            };
+            const [appointments, total] = await Promise.all([
+                AppointmentModel.findAll(filters, page),
+                pagination ? AppointmentModel.count(filters) : 0,
+            ]);
 
             return res.status(200).json({
                 success: true,
                 message: "Appointments fetched successfully",
                 data: appointments,
+                ...(pagination
+                    ? { pagination: paginationMeta(pagination.page, pagination.limit, total) }
+                    : {}),
             });
         }
 
@@ -391,22 +442,25 @@ export const getAppointments = async (req: Request, res: Response) => {
         }
 
         const salon = await SalonModel.findById(req.user.salonId);
-        const appointments = await AppointmentModel.findBySalon(req.user.salonId, {
+        const filters = {
+            ...baseFilters,
             ...(req.user.role === "RECEPTIONIST" && req.user.branchId
                 ? { branchId: req.user.branchId }
-                : branchId
-                  ? { branchId: String(branchId) }
-                  : {}),
-            ...(staffId ? { staffId: String(staffId) } : {}),
-            ...(customerId ? { customerId: String(customerId) } : {}),
-            ...(status ? { status: String(status) as AppointmentStatus } : {}),
+                : {}),
             ...getDateRange(date ? String(date) : undefined, salon?.timezone ?? "Asia/Kolkata"),
-        });
+        };
+        const [appointments, total] = await Promise.all([
+            AppointmentModel.findBySalon(req.user.salonId, filters, page),
+            pagination ? AppointmentModel.count(filters, req.user.salonId) : 0,
+        ]);
 
         return res.status(200).json({
             success: true,
             message: "Appointments fetched successfully",
             data: appointments,
+            ...(pagination
+                ? { pagination: paginationMeta(pagination.page, pagination.limit, total) }
+                : {}),
         });
     } catch (error) {
         return res.status(500).json({

@@ -121,4 +121,36 @@ describe("invoice GST calculator", () => {
     expect(result.taxableAmount.toFixed(2)).toBe("0.00");
     expect(result.totalAmount.toFixed(2)).toBe("0.00");
   });
+
+  // The job cart Invoice Summary renders each of these fields separately, so
+  // pin the membership/tax split it reads back off the settled invoice.
+  it("splits membership discount, service tax and product tax for the summary", () => {
+    const result = calculateInvoiceGst(
+      {
+        invoiceType: "GST_INVOICE",
+        // 10% member discount on the 1000 service only, plus a 100 manual cut.
+        discountAmount: decimal("200.00"),
+        couponDiscountAmount: decimal("0"),
+        processingFeeAmount: decimal("0"),
+        membershipDiscountAmount: decimal("100.00"),
+        items: [
+          { itemType: "SERVICE", quantity: 1, unitPrice: decimal("1000.00") },
+          { itemType: "PRODUCT", quantity: 1, unitPrice: decimal("1000.00") },
+        ],
+        roundTotal: true,
+      },
+      settings
+    );
+
+    // Membership never touches the product: it stays at 1000 less its pro rata
+    // share of the 100 general discount.
+    expect(result.productTaxableAmount.toFixed(2)).toBe("950.00");
+    expect(result.serviceTaxableAmount.toFixed(2)).toBe("850.00");
+    expect(result.serviceGstAmount.toFixed(2)).toBe("42.50");
+    expect(result.productGstAmount.toFixed(2)).toBe("171.00");
+    expect(result.totalGstAmount.toFixed(2)).toBe("213.50");
+    // 1800 taxable + 213.50 tax = 2013.50, rounded to a whole rupee.
+    expect(result.totalAmount.toFixed(2)).toBe("2014.00");
+    expect(result.roundOffAmount.toFixed(2)).toBe("0.50");
+  });
 });

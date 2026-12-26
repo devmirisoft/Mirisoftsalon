@@ -12,6 +12,17 @@ import {
 } from "./customer-membership.service.js";
 
 const uuid = z.string().uuid();
+export const MEMBERSHIP_PAYMENT_METHODS = [
+  "CASH",
+  "CARD",
+  "UPI",
+  "GPAY",
+  "PAYTM",
+  "PHONEPE",
+  "BANK_TRANSFER",
+  "CHEQUE",
+  "OTHER",
+] as const;
 const assignmentSchema = z
   .object({
     membershipId: uuid,
@@ -24,6 +35,11 @@ const assignmentSchema = z
         z.number().min(0).max(10_000_000)
       )
       .optional(),
+    // How the membership sale was collected. Omitted when the enrollment is
+    // not being paid for here (comped, or billed on an invoice).
+    paymentMethod: z.enum(MEMBERSHIP_PAYMENT_METHODS).optional(),
+    paymentReference: z.string().trim().max(120).optional(),
+    soldByStaffId: uuid.optional(),
     note: z.string().trim().max(2000).optional(),
   })
   .superRefine((value, context) => {
@@ -145,6 +161,11 @@ export const postCustomerMembership = async (
         ...(input.walletCreditAmount !== undefined
           ? { walletCreditAmount: input.walletCreditAmount }
           : {}),
+        ...(input.paymentMethod ? { paymentMethod: input.paymentMethod } : {}),
+        ...(input.paymentReference
+          ? { paymentReference: input.paymentReference }
+          : {}),
+        ...(input.soldByStaffId ? { soldByStaffId: input.soldByStaffId } : {}),
         ...(input.note ? { note: input.note } : {}),
       },
       requestAuditContext(req)

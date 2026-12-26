@@ -17,6 +17,7 @@ import {
   removeJobCartPackageRedemption,
   updateJobCart,
   type JobCartActor,
+  JOB_CART_PAYMENT_METHODS,
 } from "./job-cart.service.js";
 import {
   addJobCartItemSchema,
@@ -327,9 +328,19 @@ export const postConfirmJobCart = async (req: Request, res: Response) => {
         status: z.enum(["DRAFT", "ISSUED"]).optional(),
         discountAmount: z.coerce.number().min(0).optional(),
         processingFeeAmount: z.coerce.number().min(0).optional(),
-        taxPercent: z.coerce.number().min(0).max(100).optional(),
         billingNote: z.string().optional().nullable(),
         footerNote: z.string().optional().nullable(),
+        payments: z
+          .array(
+            z.object({
+              method: z.enum(JOB_CART_PAYMENT_METHODS),
+              amount: z.coerce.number().positive().max(10_000_000),
+              referenceNo: z.string().trim().max(120).optional(),
+              customerMembershipId: z.string().uuid().optional(),
+            })
+          )
+          .max(10)
+          .optional(),
       })
       .safeParse(req.body || {});
 

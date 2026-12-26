@@ -8,7 +8,7 @@ const router = Router();
 router.param("id", validateUuidParam("id"));
 router.param("customerId", validateUuidParam("customerId"));
 router.use(authenticate);
-router.post("/", requireRole("SUPER_ADMIN", "SALON_ADMIN", "RECEPTIONIST", "STAFF"), createCustomer);
+router.post("/", requireRole("SUPER_ADMIN", "SALON_ADMIN", "BRANCH_MANAGER", "RECEPTIONIST", "STAFF"), createCustomer);
 router.get("/", requireRole("SUPER_ADMIN", "SALON_ADMIN", "RECEPTIONIST", "STAFF"), getCustomers);
 router.get("/:id/transactions", requireRole("SUPER_ADMIN", "SALON_ADMIN", "RECEPTIONIST", "STAFF"), getCustomerTransactions);
 router.post("/:id/wallet/add", requireRole("SUPER_ADMIN", "SALON_ADMIN"), addCustomerWalletAmount);

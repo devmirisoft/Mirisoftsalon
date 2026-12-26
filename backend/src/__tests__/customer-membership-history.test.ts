@@ -576,4 +576,69 @@ describe("Customer membership lifecycle history", () => {
       }
     }
   );
+  it("records payment method, sale value and selling staff on a membership sale", async () => {
+    const f = await fixture();
+    await prisma.membership.update({
+      where: { id: f.silver.id },
+      data: { price: 5000, walletCreditAmount: 6000 },
+    });
+
+    const assigned = await assign(f, {
+      membershipId: f.silver.id,
+      paymentMethod: "UPI",
+      paymentReference: "UPI-9911",
+      soldByStaffId: f.stylist.id,
+    });
+    expect(assigned.status).toBe(201);
+
+    const row = await prisma.customerMembership.findUniqueOrThrow({
+      where: { id: assigned.body.data.id },
+    });
+    expect(row.paymentMethod).toBe("UPI");
+    expect(row.paymentReference).toBe("UPI-9911");
+    expect(row.soldByStaffId).toBe(f.stylist.id);
+    expect(Number(row.priceSnapshot)).toBe(5000);
+    expect(Number(row.walletCreditSnapshot)).toBe(6000);
+    expect(Number(row.walletBalance)).toBe(6000);
+
+    const history = await request(app)
+      .get(`/api/customers/${f.customer.id}/memberships`)
+      .set(auth(f.adminToken));
+    expect(history.status).toBe(200);
+    expect(history.body.data[0].soldByStaff.name).toBe("History Stylist");
+    expect(history.body.data[0].paymentMethod).toBe("UPI");
+  });
+
+  it("rejects a membership sale credited to staff from another salon", async () => {
+    const f = await fixture();
+    const foreignSalon = await prisma.salon.create({
+      data: { name: `Foreign Sale Salon ${randomUUID()}` },
+    });
+    const foreignStaff = await prisma.staff.create({
+      data: {
+        salonId: foreignSalon.id,
+        name: "Foreign Stylist",
+        email: `foreign-stylist-${randomUUID()}@test.com`,
+        jobRole: "Stylist",
+        workingFrom: "09:00",
+        workingTo: "18:00",
+        weekOff: "Sunday",
+      },
+    });
+    const response = await assign(f, {
+      membershipId: f.silver.id,
+      soldByStaffId: foreignStaff.id,
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.message).toMatch(/same salon/i);
+  });
+
+  it("rejects paying for a membership with the membership wallet", async () => {
+    const f = await fixture();
+    const response = await assign(f, {
+      membershipId: f.silver.id,
+      paymentMethod: "MEMBERSHIP_WALLET",
+    });
+    expect(response.status).toBe(400);
+  });
 });

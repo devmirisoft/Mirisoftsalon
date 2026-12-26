@@ -294,6 +294,7 @@ export type StaffWhereInput = {
   salarySlips?: Prisma.SalarySlipListRelationFilter
   retailSales?: Prisma.RetailSaleListRelationFilter
   soldCustomerPackages?: Prisma.CustomerPackageListRelationFilter
+  soldCustomerMemberships?: Prisma.CustomerMembershipListRelationFilter
   packageInvoiceItems?: Prisma.InvoiceItemListRelationFilter
   packageUsageItems?: Prisma.CustomerPackageUsageItemListRelationFilter
 }
@@ -332,6 +333,7 @@ export type StaffOrderByWithRelationInput = {
   salarySlips?: Prisma.SalarySlipOrderByRelationAggregateInput
   retailSales?: Prisma.RetailSaleOrderByRelationAggregateInput
   soldCustomerPackages?: Prisma.CustomerPackageOrderByRelationAggregateInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipOrderByRelationAggregateInput
   packageInvoiceItems?: Prisma.InvoiceItemOrderByRelationAggregateInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemOrderByRelationAggregateInput
 }
@@ -375,6 +377,7 @@ export type StaffWhereUniqueInput = Prisma.AtLeast<{
   salarySlips?: Prisma.SalarySlipListRelationFilter
   retailSales?: Prisma.RetailSaleListRelationFilter
   soldCustomerPackages?: Prisma.CustomerPackageListRelationFilter
+  soldCustomerMemberships?: Prisma.CustomerMembershipListRelationFilter
   packageInvoiceItems?: Prisma.InvoiceItemListRelationFilter
   packageUsageItems?: Prisma.CustomerPackageUsageItemListRelationFilter
 }, "id" | "userId" | "salonId_email" | "salonId_staffCode">
@@ -455,6 +458,7 @@ export type StaffCreateInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -489,6 +493,7 @@ export type StaffUncheckedCreateInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -523,6 +528,7 @@ export type StaffUpdateInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -557,6 +563,7 @@ export type StaffUncheckedUpdateInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -779,6 +786,22 @@ export type StaffUncheckedUpdateOneWithoutUserNestedInput = {
   delete?: Prisma.StaffWhereInput | boolean
   connect?: Prisma.StaffWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutUserInput, Prisma.StaffUpdateWithoutUserInput>, Prisma.StaffUncheckedUpdateWithoutUserInput>
+}
+
+export type StaffCreateNestedOneWithoutSoldCustomerMembershipsInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedCreateWithoutSoldCustomerMembershipsInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutSoldCustomerMembershipsInput
+  connect?: Prisma.StaffWhereUniqueInput
+}
+
+export type StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedCreateWithoutSoldCustomerMembershipsInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutSoldCustomerMembershipsInput
+  upsert?: Prisma.StaffUpsertWithoutSoldCustomerMembershipsInput
+  disconnect?: Prisma.StaffWhereInput | boolean
+  delete?: Prisma.StaffWhereInput | boolean
+  connect?: Prisma.StaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutSoldCustomerMembershipsInput, Prisma.StaffUpdateWithoutSoldCustomerMembershipsInput>, Prisma.StaffUncheckedUpdateWithoutSoldCustomerMembershipsInput>
 }
 
 export type StaffCreateNestedManyWithoutBranchInput = {
@@ -1106,6 +1129,7 @@ export type StaffCreateWithoutSalonInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1139,6 +1163,7 @@ export type StaffUncheckedCreateWithoutSalonInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1221,6 +1246,7 @@ export type StaffCreateWithoutUserInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1254,6 +1280,7 @@ export type StaffUncheckedCreateWithoutUserInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1303,6 +1330,7 @@ export type StaffUpdateWithoutUserInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -1320,6 +1348,159 @@ export type StaffUncheckedUpdateWithoutUserInput = {
   joiningDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   salonId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportingManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reportees?: Prisma.StaffUncheckedUpdateManyWithoutReportingManagerNestedInput
+  sales?: Prisma.SaleUncheckedUpdateManyWithoutStaffNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutStaffNestedInput
+  appointmentServices?: Prisma.AppointmentServiceUncheckedUpdateManyWithoutStaffNestedInput
+  attendances?: Prisma.StaffAttendanceUncheckedUpdateManyWithoutStaffNestedInput
+  leaves?: Prisma.StaffLeaveUncheckedUpdateManyWithoutStaffNestedInput
+  availabilityRules?: Prisma.StaffAvailabilityRuleUncheckedUpdateManyWithoutStaffNestedInput
+  timeBlocks?: Prisma.StaffTimeBlockUncheckedUpdateManyWithoutStaffNestedInput
+  salaryConfigs?: Prisma.StaffSalaryConfigUncheckedUpdateManyWithoutStaffNestedInput
+  salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
+  retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
+  soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
+}
+
+export type StaffCreateWithoutSoldCustomerMembershipsInput = {
+  id?: string
+  staffCode?: string | null
+  name: string
+  email: string
+  phone?: string | null
+  jobRole: string
+  workingFrom: string
+  workingTo: string
+  weekOff: string
+  joiningDate?: Date | string
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reportingManager?: Prisma.StaffCreateNestedOneWithoutReporteesInput
+  reportees?: Prisma.StaffCreateNestedManyWithoutReportingManagerInput
+  sales?: Prisma.SaleCreateNestedManyWithoutStaffInput
+  branch?: Prisma.BranchCreateNestedOneWithoutStaffInput
+  salon: Prisma.SalonCreateNestedOneWithoutStaffInput
+  user?: Prisma.UserCreateNestedOneWithoutStaffProfileInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutStaffInput
+  appointmentServices?: Prisma.AppointmentServiceCreateNestedManyWithoutStaffInput
+  attendances?: Prisma.StaffAttendanceCreateNestedManyWithoutStaffInput
+  leaves?: Prisma.StaffLeaveCreateNestedManyWithoutStaffInput
+  availabilityRules?: Prisma.StaffAvailabilityRuleCreateNestedManyWithoutStaffInput
+  timeBlocks?: Prisma.StaffTimeBlockCreateNestedManyWithoutStaffInput
+  salaryConfigs?: Prisma.StaffSalaryConfigCreateNestedManyWithoutStaffInput
+  salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
+  retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
+  soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
+  packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
+}
+
+export type StaffUncheckedCreateWithoutSoldCustomerMembershipsInput = {
+  id?: string
+  staffCode?: string | null
+  name: string
+  email: string
+  phone?: string | null
+  jobRole: string
+  workingFrom: string
+  workingTo: string
+  weekOff: string
+  joiningDate?: Date | string
+  status?: boolean
+  salonId: string
+  userId?: string | null
+  reportingManagerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branchId?: string | null
+  reportees?: Prisma.StaffUncheckedCreateNestedManyWithoutReportingManagerInput
+  sales?: Prisma.SaleUncheckedCreateNestedManyWithoutStaffInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutStaffInput
+  appointmentServices?: Prisma.AppointmentServiceUncheckedCreateNestedManyWithoutStaffInput
+  attendances?: Prisma.StaffAttendanceUncheckedCreateNestedManyWithoutStaffInput
+  leaves?: Prisma.StaffLeaveUncheckedCreateNestedManyWithoutStaffInput
+  availabilityRules?: Prisma.StaffAvailabilityRuleUncheckedCreateNestedManyWithoutStaffInput
+  timeBlocks?: Prisma.StaffTimeBlockUncheckedCreateNestedManyWithoutStaffInput
+  salaryConfigs?: Prisma.StaffSalaryConfigUncheckedCreateNestedManyWithoutStaffInput
+  salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
+  retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
+  soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
+  packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
+}
+
+export type StaffCreateOrConnectWithoutSoldCustomerMembershipsInput = {
+  where: Prisma.StaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.StaffCreateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedCreateWithoutSoldCustomerMembershipsInput>
+}
+
+export type StaffUpsertWithoutSoldCustomerMembershipsInput = {
+  update: Prisma.XOR<Prisma.StaffUpdateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedUpdateWithoutSoldCustomerMembershipsInput>
+  create: Prisma.XOR<Prisma.StaffCreateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedCreateWithoutSoldCustomerMembershipsInput>
+  where?: Prisma.StaffWhereInput
+}
+
+export type StaffUpdateToOneWithWhereWithoutSoldCustomerMembershipsInput = {
+  where?: Prisma.StaffWhereInput
+  data: Prisma.XOR<Prisma.StaffUpdateWithoutSoldCustomerMembershipsInput, Prisma.StaffUncheckedUpdateWithoutSoldCustomerMembershipsInput>
+}
+
+export type StaffUpdateWithoutSoldCustomerMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  staffCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.StringFieldUpdateOperationsInput | string
+  workingFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  workingTo?: Prisma.StringFieldUpdateOperationsInput | string
+  weekOff?: Prisma.StringFieldUpdateOperationsInput | string
+  joiningDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingManager?: Prisma.StaffUpdateOneWithoutReporteesNestedInput
+  reportees?: Prisma.StaffUpdateManyWithoutReportingManagerNestedInput
+  sales?: Prisma.SaleUpdateManyWithoutStaffNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutStaffNestedInput
+  salon?: Prisma.SalonUpdateOneRequiredWithoutStaffNestedInput
+  user?: Prisma.UserUpdateOneWithoutStaffProfileNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutStaffNestedInput
+  appointmentServices?: Prisma.AppointmentServiceUpdateManyWithoutStaffNestedInput
+  attendances?: Prisma.StaffAttendanceUpdateManyWithoutStaffNestedInput
+  leaves?: Prisma.StaffLeaveUpdateManyWithoutStaffNestedInput
+  availabilityRules?: Prisma.StaffAvailabilityRuleUpdateManyWithoutStaffNestedInput
+  timeBlocks?: Prisma.StaffTimeBlockUpdateManyWithoutStaffNestedInput
+  salaryConfigs?: Prisma.StaffSalaryConfigUpdateManyWithoutStaffNestedInput
+  salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
+  retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
+  soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
+  packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
+}
+
+export type StaffUncheckedUpdateWithoutSoldCustomerMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  staffCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.StringFieldUpdateOperationsInput | string
+  workingFrom?: Prisma.StringFieldUpdateOperationsInput | string
+  workingTo?: Prisma.StringFieldUpdateOperationsInput | string
+  weekOff?: Prisma.StringFieldUpdateOperationsInput | string
+  joiningDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  salonId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reportingManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1369,6 +1550,7 @@ export type StaffCreateWithoutBranchInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1402,6 +1584,7 @@ export type StaffUncheckedCreateWithoutBranchInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1461,6 +1644,7 @@ export type StaffCreateWithoutReporteesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1494,6 +1678,7 @@ export type StaffUncheckedCreateWithoutReporteesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1532,6 +1717,7 @@ export type StaffCreateWithoutReportingManagerInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1565,6 +1751,7 @@ export type StaffUncheckedCreateWithoutReportingManagerInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1619,6 +1806,7 @@ export type StaffUpdateWithoutReporteesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -1652,6 +1840,7 @@ export type StaffUncheckedUpdateWithoutReporteesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -1701,6 +1890,7 @@ export type StaffCreateWithoutAttendancesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1734,6 +1924,7 @@ export type StaffUncheckedCreateWithoutAttendancesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1783,6 +1974,7 @@ export type StaffUpdateWithoutAttendancesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -1816,6 +2008,7 @@ export type StaffUncheckedUpdateWithoutAttendancesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -1849,6 +2042,7 @@ export type StaffCreateWithoutLeavesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -1882,6 +2076,7 @@ export type StaffUncheckedCreateWithoutLeavesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -1931,6 +2126,7 @@ export type StaffUpdateWithoutLeavesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -1964,6 +2160,7 @@ export type StaffUncheckedUpdateWithoutLeavesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -1997,6 +2194,7 @@ export type StaffCreateWithoutAvailabilityRulesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2030,6 +2228,7 @@ export type StaffUncheckedCreateWithoutAvailabilityRulesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2079,6 +2278,7 @@ export type StaffUpdateWithoutAvailabilityRulesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2112,6 +2312,7 @@ export type StaffUncheckedUpdateWithoutAvailabilityRulesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2145,6 +2346,7 @@ export type StaffCreateWithoutTimeBlocksInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2178,6 +2380,7 @@ export type StaffUncheckedCreateWithoutTimeBlocksInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2227,6 +2430,7 @@ export type StaffUpdateWithoutTimeBlocksInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2260,6 +2464,7 @@ export type StaffUncheckedUpdateWithoutTimeBlocksInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2293,6 +2498,7 @@ export type StaffCreateWithoutSalaryConfigsInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2326,6 +2532,7 @@ export type StaffUncheckedCreateWithoutSalaryConfigsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2375,6 +2582,7 @@ export type StaffUpdateWithoutSalaryConfigsInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2408,6 +2616,7 @@ export type StaffUncheckedUpdateWithoutSalaryConfigsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2441,6 +2650,7 @@ export type StaffCreateWithoutSalarySlipsInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2474,6 +2684,7 @@ export type StaffUncheckedCreateWithoutSalarySlipsInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2523,6 +2734,7 @@ export type StaffUpdateWithoutSalarySlipsInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2556,6 +2768,7 @@ export type StaffUncheckedUpdateWithoutSalarySlipsInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2589,6 +2802,7 @@ export type StaffCreateWithoutAppointmentsInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2622,6 +2836,7 @@ export type StaffUncheckedCreateWithoutAppointmentsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2671,6 +2886,7 @@ export type StaffUpdateWithoutAppointmentsInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2704,6 +2920,7 @@ export type StaffUncheckedUpdateWithoutAppointmentsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2737,6 +2954,7 @@ export type StaffCreateWithoutAppointmentServicesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2770,6 +2988,7 @@ export type StaffUncheckedCreateWithoutAppointmentServicesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2819,6 +3038,7 @@ export type StaffUpdateWithoutAppointmentServicesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -2852,6 +3072,7 @@ export type StaffUncheckedUpdateWithoutAppointmentServicesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -2885,6 +3106,7 @@ export type StaffCreateWithoutSalesInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -2918,6 +3140,7 @@ export type StaffUncheckedCreateWithoutSalesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -2967,6 +3190,7 @@ export type StaffUpdateWithoutSalesInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3000,6 +3224,7 @@ export type StaffUncheckedUpdateWithoutSalesInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3034,6 +3259,7 @@ export type StaffCreateWithoutPackageInvoiceItemsInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
 
@@ -3067,6 +3293,7 @@ export type StaffUncheckedCreateWithoutPackageInvoiceItemsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
 
@@ -3116,6 +3343,7 @@ export type StaffUpdateWithoutPackageInvoiceItemsInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
 
@@ -3149,6 +3377,7 @@ export type StaffUncheckedUpdateWithoutPackageInvoiceItemsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
 
@@ -3181,6 +3410,7 @@ export type StaffCreateWithoutSoldCustomerPackagesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigCreateNestedManyWithoutStaffInput
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -3214,6 +3444,7 @@ export type StaffUncheckedCreateWithoutSoldCustomerPackagesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedCreateNestedManyWithoutStaffInput
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -3263,6 +3494,7 @@ export type StaffUpdateWithoutSoldCustomerPackagesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUpdateManyWithoutStaffNestedInput
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3296,6 +3528,7 @@ export type StaffUncheckedUpdateWithoutSoldCustomerPackagesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedUpdateManyWithoutStaffNestedInput
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3330,6 +3563,7 @@ export type StaffCreateWithoutPackageUsageItemsInput = {
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
 }
 
@@ -3363,6 +3597,7 @@ export type StaffUncheckedCreateWithoutPackageUsageItemsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   retailSales?: Prisma.RetailSaleUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
 }
 
@@ -3412,6 +3647,7 @@ export type StaffUpdateWithoutPackageUsageItemsInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
 }
 
@@ -3445,6 +3681,7 @@ export type StaffUncheckedUpdateWithoutPackageUsageItemsInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
 }
 
@@ -3477,6 +3714,7 @@ export type StaffCreateWithoutRetailSalesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigCreateNestedManyWithoutStaffInput
   salarySlips?: Prisma.SalarySlipCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemCreateNestedManyWithoutStaffInput
 }
@@ -3510,6 +3748,7 @@ export type StaffUncheckedCreateWithoutRetailSalesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedCreateNestedManyWithoutStaffInput
   salarySlips?: Prisma.SalarySlipUncheckedCreateNestedManyWithoutStaffInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedCreateNestedManyWithoutSoldByStaffInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutSoldByStaffInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedCreateNestedManyWithoutStaffInput
 }
@@ -3559,6 +3798,7 @@ export type StaffUpdateWithoutRetailSalesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUpdateManyWithoutStaffNestedInput
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3592,6 +3832,7 @@ export type StaffUncheckedUpdateWithoutRetailSalesInput = {
   salaryConfigs?: Prisma.StaffSalaryConfigUncheckedUpdateManyWithoutStaffNestedInput
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3644,6 +3885,7 @@ export type StaffUpdateWithoutSalonInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3677,6 +3919,7 @@ export type StaffUncheckedUpdateWithoutSalonInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3748,6 +3991,7 @@ export type StaffUpdateWithoutBranchInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3781,6 +4025,7 @@ export type StaffUncheckedUpdateWithoutBranchInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3852,6 +4097,7 @@ export type StaffUpdateWithoutReportingManagerInput = {
   salarySlips?: Prisma.SalarySlipUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUpdateManyWithoutStaffNestedInput
 }
@@ -3885,6 +4131,7 @@ export type StaffUncheckedUpdateWithoutReportingManagerInput = {
   salarySlips?: Prisma.SalarySlipUncheckedUpdateManyWithoutStaffNestedInput
   retailSales?: Prisma.RetailSaleUncheckedUpdateManyWithoutStaffNestedInput
   soldCustomerPackages?: Prisma.CustomerPackageUncheckedUpdateManyWithoutSoldByStaffNestedInput
+  soldCustomerMemberships?: Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageInvoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutSoldByStaffNestedInput
   packageUsageItems?: Prisma.CustomerPackageUsageItemUncheckedUpdateManyWithoutStaffNestedInput
 }
@@ -3926,6 +4173,7 @@ export type StaffCountOutputType = {
   salarySlips: number
   retailSales: number
   soldCustomerPackages: number
+  soldCustomerMemberships: number
   packageInvoiceItems: number
   packageUsageItems: number
 }
@@ -3943,6 +4191,7 @@ export type StaffCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   salarySlips?: boolean | StaffCountOutputTypeCountSalarySlipsArgs
   retailSales?: boolean | StaffCountOutputTypeCountRetailSalesArgs
   soldCustomerPackages?: boolean | StaffCountOutputTypeCountSoldCustomerPackagesArgs
+  soldCustomerMemberships?: boolean | StaffCountOutputTypeCountSoldCustomerMembershipsArgs
   packageInvoiceItems?: boolean | StaffCountOutputTypeCountPackageInvoiceItemsArgs
   packageUsageItems?: boolean | StaffCountOutputTypeCountPackageUsageItemsArgs
 }
@@ -4044,6 +4293,13 @@ export type StaffCountOutputTypeCountSoldCustomerPackagesArgs<ExtArgs extends ru
 /**
  * StaffCountOutputType without action
  */
+export type StaffCountOutputTypeCountSoldCustomerMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerMembershipWhereInput
+}
+
+/**
+ * StaffCountOutputType without action
+ */
 export type StaffCountOutputTypeCountPackageInvoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InvoiceItemWhereInput
 }
@@ -4090,6 +4346,7 @@ export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   salarySlips?: boolean | Prisma.Staff$salarySlipsArgs<ExtArgs>
   retailSales?: boolean | Prisma.Staff$retailSalesArgs<ExtArgs>
   soldCustomerPackages?: boolean | Prisma.Staff$soldCustomerPackagesArgs<ExtArgs>
+  soldCustomerMemberships?: boolean | Prisma.Staff$soldCustomerMembershipsArgs<ExtArgs>
   packageInvoiceItems?: boolean | Prisma.Staff$packageInvoiceItemsArgs<ExtArgs>
   packageUsageItems?: boolean | Prisma.Staff$packageUsageItemsArgs<ExtArgs>
   _count?: boolean | Prisma.StaffCountOutputTypeDefaultArgs<ExtArgs>
@@ -4181,6 +4438,7 @@ export type StaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   salarySlips?: boolean | Prisma.Staff$salarySlipsArgs<ExtArgs>
   retailSales?: boolean | Prisma.Staff$retailSalesArgs<ExtArgs>
   soldCustomerPackages?: boolean | Prisma.Staff$soldCustomerPackagesArgs<ExtArgs>
+  soldCustomerMemberships?: boolean | Prisma.Staff$soldCustomerMembershipsArgs<ExtArgs>
   packageInvoiceItems?: boolean | Prisma.Staff$packageInvoiceItemsArgs<ExtArgs>
   packageUsageItems?: boolean | Prisma.Staff$packageUsageItemsArgs<ExtArgs>
   _count?: boolean | Prisma.StaffCountOutputTypeDefaultArgs<ExtArgs>
@@ -4217,6 +4475,7 @@ export type $StaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     salarySlips: Prisma.$SalarySlipPayload<ExtArgs>[]
     retailSales: Prisma.$RetailSalePayload<ExtArgs>[]
     soldCustomerPackages: Prisma.$CustomerPackagePayload<ExtArgs>[]
+    soldCustomerMemberships: Prisma.$CustomerMembershipPayload<ExtArgs>[]
     packageInvoiceItems: Prisma.$InvoiceItemPayload<ExtArgs>[]
     packageUsageItems: Prisma.$CustomerPackageUsageItemPayload<ExtArgs>[]
   }
@@ -4648,6 +4907,7 @@ export interface Prisma__StaffClient<T, Null = never, ExtArgs extends runtime.Ty
   salarySlips<T extends Prisma.Staff$salarySlipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$salarySlipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalarySlipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   retailSales<T extends Prisma.Staff$retailSalesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$retailSalesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RetailSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   soldCustomerPackages<T extends Prisma.Staff$soldCustomerPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$soldCustomerPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  soldCustomerMemberships<T extends Prisma.Staff$soldCustomerMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$soldCustomerMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packageInvoiceItems<T extends Prisma.Staff$packageInvoiceItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$packageInvoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packageUsageItems<T extends Prisma.Staff$packageUsageItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$packageUsageItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPackageUsageItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -5439,6 +5699,30 @@ export type Staff$soldCustomerPackagesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CustomerPackageScalarFieldEnum | Prisma.CustomerPackageScalarFieldEnum[]
+}
+
+/**
+ * Staff.soldCustomerMemberships
+ */
+export type Staff$soldCustomerMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerMembership
+   */
+  select?: Prisma.CustomerMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerMembership
+   */
+  omit?: Prisma.CustomerMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerMembershipInclude<ExtArgs> | null
+  where?: Prisma.CustomerMembershipWhereInput
+  orderBy?: Prisma.CustomerMembershipOrderByWithRelationInput | Prisma.CustomerMembershipOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerMembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerMembershipScalarFieldEnum | Prisma.CustomerMembershipScalarFieldEnum[]
 }
 
 /**

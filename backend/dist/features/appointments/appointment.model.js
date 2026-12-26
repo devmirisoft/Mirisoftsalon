@@ -2,6 +2,22 @@ import { prisma } from "../../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { transactionError } from "../products/inventory-access.js";
 import { createStockMovement } from "../stock/stockMovement.service.js";
+const listWhere = (filters = {}, salonId) => ({
+    ...(salonId ? { salonId } : {}),
+    ...(filters.branchId ? { branchId: filters.branchId } : {}),
+    ...(filters.staffId ? { staffId: filters.staffId } : {}),
+    ...(filters.customerId ? { customerId: filters.customerId } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.dateFrom && filters.dateTo
+        ? { startTime: { gte: filters.dateFrom, lt: filters.dateTo } }
+        : {}),
+});
+// id breaks startTime ties so rows cannot repeat or go missing between pages.
+const listPage = ({ sort = "asc", skip, take } = {}) => ({
+    orderBy: [{ startTime: sort }, { id: sort }],
+    ...(skip !== undefined ? { skip } : {}),
+    ...(take !== undefined ? { take } : {}),
+});
 export const AppointmentModel = {
     create: async (data, tx) => {
         return (tx ?? prisma).appointment.create({
@@ -83,8 +99,12 @@ export const AppointmentModel = {
             },
         });
     },
-    findAll: async () => {
+    count: async (filters, salonId) => {
+        return prisma.appointment.count({ where: listWhere(filters, salonId) });
+    },
+    findAll: async (filters, page) => {
         return prisma.appointment.findMany({
+            where: listWhere(filters),
             include: {
                 salon: {
                     select: {
@@ -123,28 +143,12 @@ export const AppointmentModel = {
                     },
                 },
             },
-            orderBy: {
-                startTime: "asc",
-            },
+            ...listPage(page),
         });
     },
-    findBySalon: async (salonId, filters) => {
+    findBySalon: async (salonId, filters, page) => {
         return prisma.appointment.findMany({
-            where: {
-                salonId,
-                ...(filters?.branchId ? { branchId: filters.branchId } : {}),
-                ...(filters?.staffId ? { staffId: filters.staffId } : {}),
-                ...(filters?.customerId ? { customerId: filters.customerId } : {}),
-                ...(filters?.status ? { status: filters.status } : {}),
-                ...(filters?.dateFrom && filters?.dateTo
-                    ? {
-                        startTime: {
-                            gte: filters.dateFrom,
-                            lt: filters.dateTo,
-                        },
-                    }
-                    : {}),
-            },
+            where: listWhere(filters, salonId),
             include: {
                 branch: {
                     select: {
@@ -177,9 +181,7 @@ export const AppointmentModel = {
                     },
                 },
             },
-            orderBy: {
-                startTime: "asc",
-            },
+            ...listPage(page),
         });
     },
     findById: async (id) => {

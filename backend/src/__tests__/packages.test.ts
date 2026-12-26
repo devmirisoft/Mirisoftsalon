@@ -658,6 +658,76 @@ describe("Service packages", () => {
     ).toBe("CANCELLED");
   });
 
+  it("enforces a total maxRedemptions cap across all services in the package", async () => {
+    const f = await fixture();
+    const sale = await sellPackage(f, { maxRedemptions: 2 });
+    const [balance1, balance2] = sale.customerPackage.serviceBalances;
+    const cart = await createRedemptionCart(f, sale, "06");
+
+    const overCap = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/package-redemptions`)
+      .set(auth(f.adminToken))
+      .send({
+        customerPackageId: sale.customerPackage.id,
+        items: [{ serviceId: balance1!.serviceId, quantity: 3 }],
+      });
+    expect(overCap.status).toBe(409);
+
+    const firstReservation = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/package-redemptions`)
+      .set(auth(f.adminToken))
+      .send({
+        customerPackageId: sale.customerPackage.id,
+        items: [{ serviceId: balance1!.serviceId, quantity: 1 }],
+      });
+    expect(firstReservation.status).toBe(201);
+    expect(
+      (
+        await prisma.customerPackage.findUniqueOrThrow({
+          where: { id: sale.customerPackage.id },
+        })
+      ).reservedRedemptions
+    ).toBe(1);
+
+    const secondCartRejected = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/package-redemptions`)
+      .set(auth(f.adminToken))
+      .send({
+        customerPackageId: sale.customerPackage.id,
+        items: [{ serviceId: balance2!.serviceId, quantity: 2 }],
+      });
+    expect(secondCartRejected.status).toBe(409);
+
+    const secondReservation = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/package-redemptions`)
+      .set(auth(f.adminToken))
+      .send({
+        customerPackageId: sale.customerPackage.id,
+        items: [{ serviceId: balance2!.serviceId, quantity: 1 }],
+      });
+    expect(secondReservation.status).toBe(201);
+
+    const thirdRejected = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/package-redemptions`)
+      .set(auth(f.adminToken))
+      .send({
+        customerPackageId: sale.customerPackage.id,
+        items: [{ serviceId: balance1!.serviceId, quantity: 1 }],
+      });
+    expect(thirdRejected.status).toBe(409);
+
+    const confirmed = await request(app)
+      .post(`/api/job-carts/${cart.body.data.id}/confirm`)
+      .set(auth(f.adminToken));
+    expect(confirmed.status).toBe(200);
+    const afterConfirm = await prisma.customerPackage.findUniqueOrThrow({
+      where: { id: sale.customerPackage.id },
+    });
+    expect(afterConfirm.usedRedemptions).toBe(2);
+    expect(afterConfirm.reservedRedemptions).toBe(0);
+    expect(afterConfirm.status).toBe("USED");
+  });
+
   it("uses redemption on confirmation, deducts consumables, and does not post duplicate revenue", async () => {
     const f = await fixture();
     const product = await prisma.product.create({
@@ -856,6 +926,13 @@ describe("Service packages", () => {
         })
       ).reservedQuantity
     ).toBe(0);
+    expect(
+      (
+        await prisma.customerPackage.findUniqueOrThrow({
+          where: { id: firstSale.customerPackage.id },
+        })
+      ).reservedRedemptions
+    ).toBe(0);
 
     const secondSale = await sellPackage(f);
     const secondBalance = secondSale.customerPackage.serviceBalances.find(
@@ -913,6 +990,13 @@ describe("Service packages", () => {
           where: { id: secondBalance.id },
         })
       ).usedQuantity
+    ).toBe(0);
+    expect(
+      (
+        await prisma.customerPackage.findUniqueOrThrow({
+          where: { id: secondSale.customerPackage.id },
+        })
+      ).usedRedemptions
     ).toBe(0);
     expect(
       (

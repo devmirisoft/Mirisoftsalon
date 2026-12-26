@@ -17,6 +17,12 @@ const accounts = [
     password: "testadmin",
   },
   {
+    role: "SALON_ADMIN" as const,
+    name: "Glow Admin",
+    email: "glow_admin@test.com",
+    password: "glowadmin",
+  },
+  {
     role: "BRANCH_MANAGER" as const,
     name: "Test Branch Manager",
     email: "test_manager@test.com",

@@ -569,6 +569,7 @@ export const createServicePackage = async (
     description?: string | null | undefined;
     specialPrice: number;
     validityDays: number;
+    maxRedemptions?: number | null | undefined;
     status?: PackageStatus | undefined;
     items?: Array<{ serviceId: string; quantity: number }> | undefined;
     serviceIds?: string[] | undefined;
@@ -622,6 +623,7 @@ export const createServicePackage = async (
         totalPrice: resolved.totalPrice,
         specialPrice: input.specialPrice,
         validityDays: input.validityDays,
+        maxRedemptions: input.maxRedemptions ?? null,
         status: input.status ?? "ACTIVE",
         createdById: actor.userId,
         items: {
@@ -983,6 +985,7 @@ export const copyCustomerCustomPackage = async (
         totalPrice: source.totalPrice,
         specialPrice,
         validityDays: input.validityDays ?? source.validityDays,
+        maxRedemptions: source.maxRedemptions,
         status: input.status ?? "ACTIVE",
         createdById: actor.userId,
         items: {
@@ -1045,6 +1048,7 @@ export const updateServicePackage = async (
     description?: string | null | undefined;
     specialPrice: number;
     validityDays: number;
+    maxRedemptions?: number | null | undefined;
     status?: PackageStatus | undefined;
     items?: Array<{ serviceId: string; quantity: number }> | undefined;
     serviceIds?: string[] | undefined;
@@ -1109,6 +1113,7 @@ export const updateServicePackage = async (
         totalPrice: resolved.totalPrice,
         specialPrice: input.specialPrice,
         validityDays: input.validityDays,
+        maxRedemptions: input.maxRedemptions ?? null,
         ...(input.status ? { status: input.status } : {}),
         items: {
           create: resolved.items.map(({ service, quantity }) => ({
@@ -1239,6 +1244,17 @@ const presentBalance = <
     balance.reservedQuantity,
 });
 
+const remainingRedemptions = (customerPackage: {
+  maxRedemptionsSnapshot: number | null;
+  usedRedemptions: number;
+  reservedRedemptions: number;
+}) =>
+  customerPackage.maxRedemptionsSnapshot === null
+    ? null
+    : customerPackage.maxRedemptionsSnapshot -
+      customerPackage.usedRedemptions -
+      customerPackage.reservedRedemptions;
+
 const expireCustomerPackages = async (
   where: Prisma.CustomerPackageWhereInput
 ) =>
@@ -1365,6 +1381,8 @@ export const getCustomerPackageBalances = async (
     packageName: customerPackage.packageNameSnapshot,
     status: customerPackage.status,
     validUntil: customerPackage.validUntil,
+    maxRedemptions: customerPackage.maxRedemptionsSnapshot,
+    remainingRedemptions: remainingRedemptions(customerPackage),
     balances: customerPackage.serviceBalances.map(presentBalance),
   };
 };
@@ -1431,6 +1449,8 @@ export const getCustomerPackageBalancesForCustomer = async (
     status: customerPackage.status,
     validUntil: customerPackage.validUntil,
     soldByStaff: customerPackage.soldByStaff,
+    maxRedemptions: customerPackage.maxRedemptionsSnapshot,
+    remainingRedemptions: remainingRedemptions(customerPackage),
     balances: customerPackage.serviceBalances.map(presentBalance),
   }));
 };
@@ -1465,21 +1485,37 @@ const reverseUsedPackageUsages = async (
         throw new PackageError(409, "Package usage balance changed");
       }
     }
+    const totalQuantity = usage.items.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
+    await tx.$queryRaw`SELECT "id" FROM "CustomerPackage" WHERE "id" = ${usage.customerPackageId} FOR UPDATE`;
+    // Uncapped packages never increment the counter, so guard the decrement
+    // instead of letting it run negative.
+    await tx.customerPackage.updateMany({
+      where: {
+        id: usage.customerPackageId,
+        usedRedemptions: { gte: totalQuantity },
+      },
+      data: { usedRedemptions: { decrement: totalQuantity } },
+    });
+    await tx.customerPackage.update({
+      where: { id: usage.customerPackageId },
+      data: {
+        ...(usage.customerPackage.status !== "CANCELLED"
+          ? {
+              status:
+                usage.customerPackage.validUntil < new Date()
+                  ? "EXPIRED"
+                  : "ACTIVE",
+            }
+          : {}),
+      },
+    });
     await tx.customerPackageUsage.update({
       where: { id: usage.id },
       data: { status: "CANCELLED", cancelledAt: new Date() },
     });
-    if (usage.customerPackage.status !== "CANCELLED") {
-      await tx.customerPackage.update({
-        where: { id: usage.customerPackageId },
-        data: {
-          status:
-            usage.customerPackage.validUntil < new Date()
-              ? "EXPIRED"
-              : "ACTIVE",
-        },
-      });
-    }
     await createAuditLog({
       tx,
       salonId: usage.salonId,

@@ -25,6 +25,7 @@ export const createJobCartSchema = z.object({
       z.object({
         serviceId: uuid,
         staffId: uuid.optional(),
+        price: z.coerce.number().min(0).max(1_000_000).optional(),
       })
     )
     .max(30)
@@ -57,9 +58,11 @@ export const updateJobCartSchema = z
 
 export const addJobCartItemSchema = z
   .object({
-    itemType: z.enum(["SERVICE", "PACKAGE"]).default("SERVICE"),
+    itemType: z.enum(["SERVICE", "PACKAGE", "PRODUCT"]).default("SERVICE"),
     serviceId: uuid.optional(),
     packageId: uuid.optional(),
+    productId: uuid.optional(),
+    quantity: z.coerce.number().int().positive().max(1000).default(1),
     staffId: uuid.optional(),
   })
   .superRefine((value, context) => {
@@ -75,6 +78,13 @@ export const addJobCartItemSchema = z
         code: "custom",
         path: ["packageId"],
         message: "packageId is required for a package item",
+      });
+    }
+    if (value.itemType === "PRODUCT" && !value.productId) {
+      context.addIssue({
+        code: "custom",
+        path: ["productId"],
+        message: "productId is required for a product item",
       });
     }
   });

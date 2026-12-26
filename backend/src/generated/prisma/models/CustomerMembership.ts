@@ -33,6 +33,8 @@ export type CustomerMembershipAvgAggregateOutputType = {
   walletDebited: runtime.Decimal | null
   walletBalance: runtime.Decimal | null
   forfeitedAmount: runtime.Decimal | null
+  priceSnapshot: runtime.Decimal | null
+  walletCreditSnapshot: runtime.Decimal | null
 }
 
 export type CustomerMembershipSumAggregateOutputType = {
@@ -42,6 +44,8 @@ export type CustomerMembershipSumAggregateOutputType = {
   walletDebited: runtime.Decimal | null
   walletBalance: runtime.Decimal | null
   forfeitedAmount: runtime.Decimal | null
+  priceSnapshot: runtime.Decimal | null
+  walletCreditSnapshot: runtime.Decimal | null
 }
 
 export type CustomerMembershipMinAggregateOutputType = {
@@ -61,6 +65,11 @@ export type CustomerMembershipMinAggregateOutputType = {
   walletBalance: runtime.Decimal | null
   forfeitedAmount: runtime.Decimal | null
   forfeitedAt: Date | null
+  priceSnapshot: runtime.Decimal | null
+  walletCreditSnapshot: runtime.Decimal | null
+  paymentMethod: $Enums.PaymentMethod | null
+  paymentReference: string | null
+  soldByStaffId: string | null
   assignedById: string | null
   removedById: string | null
   removedAt: Date | null
@@ -88,6 +97,11 @@ export type CustomerMembershipMaxAggregateOutputType = {
   walletBalance: runtime.Decimal | null
   forfeitedAmount: runtime.Decimal | null
   forfeitedAt: Date | null
+  priceSnapshot: runtime.Decimal | null
+  walletCreditSnapshot: runtime.Decimal | null
+  paymentMethod: $Enums.PaymentMethod | null
+  paymentReference: string | null
+  soldByStaffId: string | null
   assignedById: string | null
   removedById: string | null
   removedAt: Date | null
@@ -115,6 +129,11 @@ export type CustomerMembershipCountAggregateOutputType = {
   walletBalance: number
   forfeitedAmount: number
   forfeitedAt: number
+  priceSnapshot: number
+  walletCreditSnapshot: number
+  paymentMethod: number
+  paymentReference: number
+  soldByStaffId: number
   assignedById: number
   removedById: number
   removedAt: number
@@ -134,6 +153,8 @@ export type CustomerMembershipAvgAggregateInputType = {
   walletDebited?: true
   walletBalance?: true
   forfeitedAmount?: true
+  priceSnapshot?: true
+  walletCreditSnapshot?: true
 }
 
 export type CustomerMembershipSumAggregateInputType = {
@@ -143,6 +164,8 @@ export type CustomerMembershipSumAggregateInputType = {
   walletDebited?: true
   walletBalance?: true
   forfeitedAmount?: true
+  priceSnapshot?: true
+  walletCreditSnapshot?: true
 }
 
 export type CustomerMembershipMinAggregateInputType = {
@@ -162,6 +185,11 @@ export type CustomerMembershipMinAggregateInputType = {
   walletBalance?: true
   forfeitedAmount?: true
   forfeitedAt?: true
+  priceSnapshot?: true
+  walletCreditSnapshot?: true
+  paymentMethod?: true
+  paymentReference?: true
+  soldByStaffId?: true
   assignedById?: true
   removedById?: true
   removedAt?: true
@@ -189,6 +217,11 @@ export type CustomerMembershipMaxAggregateInputType = {
   walletBalance?: true
   forfeitedAmount?: true
   forfeitedAt?: true
+  priceSnapshot?: true
+  walletCreditSnapshot?: true
+  paymentMethod?: true
+  paymentReference?: true
+  soldByStaffId?: true
   assignedById?: true
   removedById?: true
   removedAt?: true
@@ -216,6 +249,11 @@ export type CustomerMembershipCountAggregateInputType = {
   walletBalance?: true
   forfeitedAmount?: true
   forfeitedAt?: true
+  priceSnapshot?: true
+  walletCreditSnapshot?: true
+  paymentMethod?: true
+  paymentReference?: true
+  soldByStaffId?: true
   assignedById?: true
   removedById?: true
   removedAt?: true
@@ -330,6 +368,11 @@ export type CustomerMembershipGroupByOutputType = {
   walletBalance: runtime.Decimal
   forfeitedAmount: runtime.Decimal
   forfeitedAt: Date | null
+  priceSnapshot: runtime.Decimal
+  walletCreditSnapshot: runtime.Decimal
+  paymentMethod: $Enums.PaymentMethod | null
+  paymentReference: string | null
+  soldByStaffId: string | null
   assignedById: string | null
   removedById: string | null
   removedAt: Date | null
@@ -380,6 +423,11 @@ export type CustomerMembershipWhereInput = {
   walletBalance?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
+  priceSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"CustomerMembership"> | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
+  soldByStaffId?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   assignedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
@@ -393,6 +441,7 @@ export type CustomerMembershipWhereInput = {
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   membership?: Prisma.XOR<Prisma.MembershipScalarRelationFilter, Prisma.MembershipWhereInput>
   walletTransactions?: Prisma.MembershipWalletTransactionListRelationFilter
+  soldByStaff?: Prisma.XOR<Prisma.StaffNullableScalarRelationFilter, Prisma.StaffWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   removedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
@@ -416,6 +465,11 @@ export type CustomerMembershipOrderByWithRelationInput = {
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
   forfeitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  soldByStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   removedById?: Prisma.SortOrderInput | Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -429,6 +483,7 @@ export type CustomerMembershipOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   membership?: Prisma.MembershipOrderByWithRelationInput
   walletTransactions?: Prisma.MembershipWalletTransactionOrderByRelationAggregateInput
+  soldByStaff?: Prisma.StaffOrderByWithRelationInput
   assignedBy?: Prisma.UserOrderByWithRelationInput
   removedBy?: Prisma.UserOrderByWithRelationInput
   invoice?: Prisma.InvoiceOrderByWithRelationInput
@@ -455,6 +510,11 @@ export type CustomerMembershipWhereUniqueInput = Prisma.AtLeast<{
   walletBalance?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
+  priceSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"CustomerMembership"> | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
+  soldByStaffId?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   assignedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
@@ -468,6 +528,7 @@ export type CustomerMembershipWhereUniqueInput = Prisma.AtLeast<{
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   membership?: Prisma.XOR<Prisma.MembershipScalarRelationFilter, Prisma.MembershipWhereInput>
   walletTransactions?: Prisma.MembershipWalletTransactionListRelationFilter
+  soldByStaff?: Prisma.XOR<Prisma.StaffNullableScalarRelationFilter, Prisma.StaffWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   removedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
@@ -491,6 +552,11 @@ export type CustomerMembershipOrderByWithAggregationInput = {
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
   forfeitedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  soldByStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedById?: Prisma.SortOrderInput | Prisma.SortOrder
   removedById?: Prisma.SortOrderInput | Prisma.SortOrder
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -526,6 +592,11 @@ export type CustomerMembershipScalarWhereWithAggregatesInput = {
   walletBalance?: Prisma.DecimalWithAggregatesFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalWithAggregatesFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerMembership"> | Date | string | null
+  priceSnapshot?: Prisma.DecimalWithAggregatesFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalWithAggregatesFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodNullableWithAggregatesFilter<"CustomerMembership"> | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.StringNullableWithAggregatesFilter<"CustomerMembership"> | string | null
+  soldByStaffId?: Prisma.StringNullableWithAggregatesFilter<"CustomerMembership"> | string | null
   assignedById?: Prisma.StringNullableWithAggregatesFilter<"CustomerMembership"> | string | null
   removedById?: Prisma.StringNullableWithAggregatesFilter<"CustomerMembership"> | string | null
   removedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerMembership"> | Date | string | null
@@ -549,6 +620,10 @@ export type CustomerMembershipCreateInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -558,6 +633,7 @@ export type CustomerMembershipCreateInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -581,6 +657,11 @@ export type CustomerMembershipUncheckedCreateInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -605,6 +686,10 @@ export type CustomerMembershipUpdateInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -614,6 +699,7 @@ export type CustomerMembershipUpdateInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -637,6 +723,11 @@ export type CustomerMembershipUncheckedUpdateInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -665,6 +756,11 @@ export type CustomerMembershipCreateManyInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -688,6 +784,10 @@ export type CustomerMembershipUpdateManyMutationInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -711,6 +811,11 @@ export type CustomerMembershipUncheckedUpdateManyInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -748,6 +853,11 @@ export type CustomerMembershipCountOrderByAggregateInput = {
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
   forfeitedAt?: Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentReference?: Prisma.SortOrder
+  soldByStaffId?: Prisma.SortOrder
   assignedById?: Prisma.SortOrder
   removedById?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -765,6 +875,8 @@ export type CustomerMembershipAvgOrderByAggregateInput = {
   walletDebited?: Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
 }
 
 export type CustomerMembershipMaxOrderByAggregateInput = {
@@ -784,6 +896,11 @@ export type CustomerMembershipMaxOrderByAggregateInput = {
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
   forfeitedAt?: Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentReference?: Prisma.SortOrder
+  soldByStaffId?: Prisma.SortOrder
   assignedById?: Prisma.SortOrder
   removedById?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -811,6 +928,11 @@ export type CustomerMembershipMinOrderByAggregateInput = {
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
   forfeitedAt?: Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  paymentReference?: Prisma.SortOrder
+  soldByStaffId?: Prisma.SortOrder
   assignedById?: Prisma.SortOrder
   removedById?: Prisma.SortOrder
   removedAt?: Prisma.SortOrder
@@ -828,6 +950,8 @@ export type CustomerMembershipSumOrderByAggregateInput = {
   walletDebited?: Prisma.SortOrder
   walletBalance?: Prisma.SortOrder
   forfeitedAmount?: Prisma.SortOrder
+  priceSnapshot?: Prisma.SortOrder
+  walletCreditSnapshot?: Prisma.SortOrder
 }
 
 export type CustomerMembershipScalarRelationFilter = {
@@ -1049,6 +1173,10 @@ export type EnumCustomerMembershipStatusFieldUpdateOperationsInput = {
   set?: $Enums.CustomerMembershipStatus
 }
 
+export type NullableEnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod | null
+}
+
 export type CustomerMembershipCreateNestedOneWithoutWalletTransactionsInput = {
   create?: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutWalletTransactionsInput, Prisma.CustomerMembershipUncheckedCreateWithoutWalletTransactionsInput>
   connectOrCreate?: Prisma.CustomerMembershipCreateOrConnectWithoutWalletTransactionsInput
@@ -1102,6 +1230,48 @@ export type CustomerMembershipUncheckedUpdateManyWithoutBranchNestedInput = {
   connect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
   update?: Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutBranchInput | Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutBranchInput[]
   updateMany?: Prisma.CustomerMembershipUpdateManyWithWhereWithoutBranchInput | Prisma.CustomerMembershipUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.CustomerMembershipScalarWhereInput | Prisma.CustomerMembershipScalarWhereInput[]
+}
+
+export type CustomerMembershipCreateNestedManyWithoutSoldByStaffInput = {
+  create?: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput> | Prisma.CustomerMembershipCreateWithoutSoldByStaffInput[] | Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput[]
+  connectOrCreate?: Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput | Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput[]
+  createMany?: Prisma.CustomerMembershipCreateManySoldByStaffInputEnvelope
+  connect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+}
+
+export type CustomerMembershipUncheckedCreateNestedManyWithoutSoldByStaffInput = {
+  create?: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput> | Prisma.CustomerMembershipCreateWithoutSoldByStaffInput[] | Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput[]
+  connectOrCreate?: Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput | Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput[]
+  createMany?: Prisma.CustomerMembershipCreateManySoldByStaffInputEnvelope
+  connect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+}
+
+export type CustomerMembershipUpdateManyWithoutSoldByStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput> | Prisma.CustomerMembershipCreateWithoutSoldByStaffInput[] | Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput[]
+  connectOrCreate?: Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput | Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput[]
+  upsert?: Prisma.CustomerMembershipUpsertWithWhereUniqueWithoutSoldByStaffInput | Prisma.CustomerMembershipUpsertWithWhereUniqueWithoutSoldByStaffInput[]
+  createMany?: Prisma.CustomerMembershipCreateManySoldByStaffInputEnvelope
+  set?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  disconnect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  delete?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  connect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  update?: Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutSoldByStaffInput | Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutSoldByStaffInput[]
+  updateMany?: Prisma.CustomerMembershipUpdateManyWithWhereWithoutSoldByStaffInput | Prisma.CustomerMembershipUpdateManyWithWhereWithoutSoldByStaffInput[]
+  deleteMany?: Prisma.CustomerMembershipScalarWhereInput | Prisma.CustomerMembershipScalarWhereInput[]
+}
+
+export type CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput> | Prisma.CustomerMembershipCreateWithoutSoldByStaffInput[] | Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput[]
+  connectOrCreate?: Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput | Prisma.CustomerMembershipCreateOrConnectWithoutSoldByStaffInput[]
+  upsert?: Prisma.CustomerMembershipUpsertWithWhereUniqueWithoutSoldByStaffInput | Prisma.CustomerMembershipUpsertWithWhereUniqueWithoutSoldByStaffInput[]
+  createMany?: Prisma.CustomerMembershipCreateManySoldByStaffInputEnvelope
+  set?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  disconnect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  delete?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  connect?: Prisma.CustomerMembershipWhereUniqueInput | Prisma.CustomerMembershipWhereUniqueInput[]
+  update?: Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutSoldByStaffInput | Prisma.CustomerMembershipUpdateWithWhereUniqueWithoutSoldByStaffInput[]
+  updateMany?: Prisma.CustomerMembershipUpdateManyWithWhereWithoutSoldByStaffInput | Prisma.CustomerMembershipUpdateManyWithWhereWithoutSoldByStaffInput[]
   deleteMany?: Prisma.CustomerMembershipScalarWhereInput | Prisma.CustomerMembershipScalarWhereInput[]
 }
 
@@ -1202,6 +1372,10 @@ export type CustomerMembershipCreateWithoutSalonInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1210,6 +1384,7 @@ export type CustomerMembershipCreateWithoutSalonInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1232,6 +1407,11 @@ export type CustomerMembershipUncheckedCreateWithoutSalonInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1289,6 +1469,11 @@ export type CustomerMembershipScalarWhereInput = {
   walletBalance?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
+  priceSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFilter<"CustomerMembership"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"CustomerMembership"> | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
+  soldByStaffId?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   assignedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedById?: Prisma.StringNullableFilter<"CustomerMembership"> | string | null
   removedAt?: Prisma.DateTimeNullableFilter<"CustomerMembership"> | Date | string | null
@@ -1312,6 +1497,10 @@ export type CustomerMembershipCreateWithoutAssignedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1321,6 +1510,7 @@ export type CustomerMembershipCreateWithoutAssignedByInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
   jobCartAppointment?: Prisma.AppointmentCreateNestedOneWithoutCustomerMembershipsInput
@@ -1343,6 +1533,11 @@ export type CustomerMembershipUncheckedCreateWithoutAssignedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
   invoiceId?: string | null
@@ -1376,6 +1571,10 @@ export type CustomerMembershipCreateWithoutRemovedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1385,6 +1584,7 @@ export type CustomerMembershipCreateWithoutRemovedByInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
   jobCartAppointment?: Prisma.AppointmentCreateNestedOneWithoutCustomerMembershipsInput
@@ -1407,6 +1607,11 @@ export type CustomerMembershipUncheckedCreateWithoutRemovedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedAt?: Date | string | null
   invoiceId?: string | null
@@ -1472,6 +1677,10 @@ export type CustomerMembershipCreateWithoutCustomerInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1480,6 +1689,7 @@ export type CustomerMembershipCreateWithoutCustomerInput = {
   branch?: Prisma.BranchCreateNestedOneWithoutCustomerMembershipsInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1502,6 +1712,11 @@ export type CustomerMembershipUncheckedCreateWithoutCustomerInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1552,6 +1767,10 @@ export type CustomerMembershipCreateWithoutMembershipInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1560,6 +1779,7 @@ export type CustomerMembershipCreateWithoutMembershipInput = {
   branch?: Prisma.BranchCreateNestedOneWithoutCustomerMembershipsInput
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1582,6 +1802,11 @@ export type CustomerMembershipUncheckedCreateWithoutMembershipInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1632,6 +1857,10 @@ export type CustomerMembershipCreateWithoutWalletTransactionsInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1640,6 +1869,7 @@ export type CustomerMembershipCreateWithoutWalletTransactionsInput = {
   branch?: Prisma.BranchCreateNestedOneWithoutCustomerMembershipsInput
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1663,6 +1893,11 @@ export type CustomerMembershipUncheckedCreateWithoutWalletTransactionsInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1702,6 +1937,10 @@ export type CustomerMembershipUpdateWithoutWalletTransactionsInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1710,6 +1949,7 @@ export type CustomerMembershipUpdateWithoutWalletTransactionsInput = {
   branch?: Prisma.BranchUpdateOneWithoutCustomerMembershipsNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -1733,6 +1973,11 @@ export type CustomerMembershipUncheckedUpdateWithoutWalletTransactionsInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1756,6 +2001,10 @@ export type CustomerMembershipCreateWithoutBranchInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1764,6 +2013,7 @@ export type CustomerMembershipCreateWithoutBranchInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1786,6 +2036,11 @@ export type CustomerMembershipUncheckedCreateWithoutBranchInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1823,6 +2078,96 @@ export type CustomerMembershipUpdateManyWithWhereWithoutBranchInput = {
   data: Prisma.XOR<Prisma.CustomerMembershipUpdateManyMutationInput, Prisma.CustomerMembershipUncheckedUpdateManyWithoutBranchInput>
 }
 
+export type CustomerMembershipCreateWithoutSoldByStaffInput = {
+  id?: string
+  membershipNameSnapshot: string
+  discountPercentageSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: number | null
+  startsAt?: Date | string
+  expiresAt?: Date | string | null
+  status?: $Enums.CustomerMembershipStatus
+  walletCredited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  removedAt?: Date | string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  salon: Prisma.SalonCreateNestedOneWithoutCustomerMembershipsInput
+  branch?: Prisma.BranchCreateNestedOneWithoutCustomerMembershipsInput
+  customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
+  membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
+  walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
+  removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
+  jobCartAppointment?: Prisma.AppointmentCreateNestedOneWithoutCustomerMembershipsInput
+}
+
+export type CustomerMembershipUncheckedCreateWithoutSoldByStaffInput = {
+  id?: string
+  salonId: string
+  branchId?: string | null
+  customerId: string
+  membershipId: string
+  membershipNameSnapshot: string
+  discountPercentageSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: number | null
+  startsAt?: Date | string
+  expiresAt?: Date | string | null
+  status?: $Enums.CustomerMembershipStatus
+  walletCredited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  assignedById?: string | null
+  removedById?: string | null
+  removedAt?: Date | string | null
+  invoiceId?: string | null
+  jobCartAppointmentId?: string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walletTransactions?: Prisma.MembershipWalletTransactionUncheckedCreateNestedManyWithoutCustomerMembershipInput
+}
+
+export type CustomerMembershipCreateOrConnectWithoutSoldByStaffInput = {
+  where: Prisma.CustomerMembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput>
+}
+
+export type CustomerMembershipCreateManySoldByStaffInputEnvelope = {
+  data: Prisma.CustomerMembershipCreateManySoldByStaffInput | Prisma.CustomerMembershipCreateManySoldByStaffInput[]
+  skipDuplicates?: boolean
+}
+
+export type CustomerMembershipUpsertWithWhereUniqueWithoutSoldByStaffInput = {
+  where: Prisma.CustomerMembershipWhereUniqueInput
+  update: Prisma.XOR<Prisma.CustomerMembershipUpdateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedUpdateWithoutSoldByStaffInput>
+  create: Prisma.XOR<Prisma.CustomerMembershipCreateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedCreateWithoutSoldByStaffInput>
+}
+
+export type CustomerMembershipUpdateWithWhereUniqueWithoutSoldByStaffInput = {
+  where: Prisma.CustomerMembershipWhereUniqueInput
+  data: Prisma.XOR<Prisma.CustomerMembershipUpdateWithoutSoldByStaffInput, Prisma.CustomerMembershipUncheckedUpdateWithoutSoldByStaffInput>
+}
+
+export type CustomerMembershipUpdateManyWithWhereWithoutSoldByStaffInput = {
+  where: Prisma.CustomerMembershipScalarWhereInput
+  data: Prisma.XOR<Prisma.CustomerMembershipUpdateManyMutationInput, Prisma.CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffInput>
+}
+
 export type CustomerMembershipCreateWithoutJobCartAppointmentInput = {
   id?: string
   membershipNameSnapshot: string
@@ -1836,6 +2181,10 @@ export type CustomerMembershipCreateWithoutJobCartAppointmentInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1845,6 +2194,7 @@ export type CustomerMembershipCreateWithoutJobCartAppointmentInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutCustomerMembershipsInput
@@ -1867,6 +2217,11 @@ export type CustomerMembershipUncheckedCreateWithoutJobCartAppointmentInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1916,6 +2271,10 @@ export type CustomerMembershipCreateWithoutInvoiceInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
   removedAt?: Date | string | null
   note?: string | null
   createdAt?: Date | string
@@ -1925,6 +2284,7 @@ export type CustomerMembershipCreateWithoutInvoiceInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutMembershipHistoryInput
   membership: Prisma.MembershipCreateNestedOneWithoutCustomerMembershipsInput
   walletTransactions?: Prisma.MembershipWalletTransactionCreateNestedManyWithoutCustomerMembershipInput
+  soldByStaff?: Prisma.StaffCreateNestedOneWithoutSoldCustomerMembershipsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedCustomerMembershipsInput
   removedBy?: Prisma.UserCreateNestedOneWithoutRemovedCustomerMembershipsInput
   jobCartAppointment?: Prisma.AppointmentCreateNestedOneWithoutCustomerMembershipsInput
@@ -1947,6 +2307,11 @@ export type CustomerMembershipUncheckedCreateWithoutInvoiceInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -1999,6 +2364,11 @@ export type CustomerMembershipCreateManySalonInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2022,6 +2392,10 @@ export type CustomerMembershipUpdateWithoutSalonInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2030,6 +2404,7 @@ export type CustomerMembershipUpdateWithoutSalonInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2052,6 +2427,11 @@ export type CustomerMembershipUncheckedUpdateWithoutSalonInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2079,6 +2459,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutSalonInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2106,6 +2491,11 @@ export type CustomerMembershipCreateManyAssignedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
   invoiceId?: string | null
@@ -2132,6 +2522,11 @@ export type CustomerMembershipCreateManyRemovedByInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedAt?: Date | string | null
   invoiceId?: string | null
@@ -2154,6 +2549,10 @@ export type CustomerMembershipUpdateWithoutAssignedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2163,6 +2562,7 @@ export type CustomerMembershipUpdateWithoutAssignedByInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
   jobCartAppointment?: Prisma.AppointmentUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2185,6 +2585,11 @@ export type CustomerMembershipUncheckedUpdateWithoutAssignedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2212,6 +2617,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutAssignedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2234,6 +2644,10 @@ export type CustomerMembershipUpdateWithoutRemovedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2243,6 +2657,7 @@ export type CustomerMembershipUpdateWithoutRemovedByInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
   jobCartAppointment?: Prisma.AppointmentUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2265,6 +2680,11 @@ export type CustomerMembershipUncheckedUpdateWithoutRemovedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2292,6 +2712,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutRemovedByInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2317,6 +2742,11 @@ export type CustomerMembershipCreateManyCustomerInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2340,6 +2770,10 @@ export type CustomerMembershipUpdateWithoutCustomerInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2348,6 +2782,7 @@ export type CustomerMembershipUpdateWithoutCustomerInput = {
   branch?: Prisma.BranchUpdateOneWithoutCustomerMembershipsNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2370,6 +2805,11 @@ export type CustomerMembershipUncheckedUpdateWithoutCustomerInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2397,6 +2837,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutCustomerInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2423,6 +2868,11 @@ export type CustomerMembershipCreateManyMembershipInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2446,6 +2896,10 @@ export type CustomerMembershipUpdateWithoutMembershipInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2454,6 +2908,7 @@ export type CustomerMembershipUpdateWithoutMembershipInput = {
   branch?: Prisma.BranchUpdateOneWithoutCustomerMembershipsNestedInput
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2476,6 +2931,11 @@ export type CustomerMembershipUncheckedUpdateWithoutMembershipInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2503,6 +2963,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutMembershipInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2529,6 +2994,11 @@ export type CustomerMembershipCreateManyBranchInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2552,6 +3022,10 @@ export type CustomerMembershipUpdateWithoutBranchInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2560,6 +3034,7 @@ export type CustomerMembershipUpdateWithoutBranchInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2582,6 +3057,11 @@ export type CustomerMembershipUncheckedUpdateWithoutBranchInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2609,6 +3089,137 @@ export type CustomerMembershipUncheckedUpdateManyWithoutBranchInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobCartAppointmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CustomerMembershipCreateManySoldByStaffInput = {
+  id?: string
+  salonId: string
+  branchId?: string | null
+  customerId: string
+  membershipId: string
+  membershipNameSnapshot: string
+  discountPercentageSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: number | null
+  startsAt?: Date | string
+  expiresAt?: Date | string | null
+  status?: $Enums.CustomerMembershipStatus
+  walletCredited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  assignedById?: string | null
+  removedById?: string | null
+  removedAt?: Date | string | null
+  invoiceId?: string | null
+  jobCartAppointmentId?: string | null
+  note?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CustomerMembershipUpdateWithoutSoldByStaffInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  membershipNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercentageSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumCustomerMembershipStatusFieldUpdateOperationsInput | $Enums.CustomerMembershipStatus
+  walletCredited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  salon?: Prisma.SalonUpdateOneRequiredWithoutCustomerMembershipsNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutCustomerMembershipsNestedInput
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
+  membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
+  walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
+  removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
+  jobCartAppointment?: Prisma.AppointmentUpdateOneWithoutCustomerMembershipsNestedInput
+}
+
+export type CustomerMembershipUncheckedUpdateWithoutSoldByStaffInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  salonId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  membershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  membershipNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercentageSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumCustomerMembershipStatusFieldUpdateOperationsInput | $Enums.CustomerMembershipStatus
+  walletCredited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobCartAppointmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.MembershipWalletTransactionUncheckedUpdateManyWithoutCustomerMembershipNestedInput
+}
+
+export type CustomerMembershipUncheckedUpdateManyWithoutSoldByStaffInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  salonId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  membershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  membershipNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  discountPercentageSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMonthsSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumCustomerMembershipStatusFieldUpdateOperationsInput | $Enums.CustomerMembershipStatus
+  walletCredited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletDebited?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2636,6 +3247,11 @@ export type CustomerMembershipCreateManyJobCartAppointmentInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2658,6 +3274,10 @@ export type CustomerMembershipUpdateWithoutJobCartAppointmentInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2667,6 +3287,7 @@ export type CustomerMembershipUpdateWithoutJobCartAppointmentInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2689,6 +3310,11 @@ export type CustomerMembershipUncheckedUpdateWithoutJobCartAppointmentInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2716,6 +3342,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutJobCartAppointmentInput 
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2742,6 +3373,11 @@ export type CustomerMembershipCreateManyInvoiceInput = {
   walletBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Date | string | null
+  priceSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod | null
+  paymentReference?: string | null
+  soldByStaffId?: string | null
   assignedById?: string | null
   removedById?: string | null
   removedAt?: Date | string | null
@@ -2764,6 +3400,10 @@ export type CustomerMembershipUpdateWithoutInvoiceInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2773,6 +3413,7 @@ export type CustomerMembershipUpdateWithoutInvoiceInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutMembershipHistoryNestedInput
   membership?: Prisma.MembershipUpdateOneRequiredWithoutCustomerMembershipsNestedInput
   walletTransactions?: Prisma.MembershipWalletTransactionUpdateManyWithoutCustomerMembershipNestedInput
+  soldByStaff?: Prisma.StaffUpdateOneWithoutSoldCustomerMembershipsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedCustomerMembershipsNestedInput
   removedBy?: Prisma.UserUpdateOneWithoutRemovedCustomerMembershipsNestedInput
   jobCartAppointment?: Prisma.AppointmentUpdateOneWithoutCustomerMembershipsNestedInput
@@ -2795,6 +3436,11 @@ export type CustomerMembershipUncheckedUpdateWithoutInvoiceInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2822,6 +3468,11 @@ export type CustomerMembershipUncheckedUpdateManyWithoutInvoiceInput = {
   walletBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   forfeitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  priceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  walletCreditSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
+  paymentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  soldByStaffId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2879,6 +3530,11 @@ export type CustomerMembershipSelect<ExtArgs extends runtime.Types.Extensions.In
   walletBalance?: boolean
   forfeitedAmount?: boolean
   forfeitedAt?: boolean
+  priceSnapshot?: boolean
+  walletCreditSnapshot?: boolean
+  paymentMethod?: boolean
+  paymentReference?: boolean
+  soldByStaffId?: boolean
   assignedById?: boolean
   removedById?: boolean
   removedAt?: boolean
@@ -2892,6 +3548,7 @@ export type CustomerMembershipSelect<ExtArgs extends runtime.Types.Extensions.In
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.CustomerMembership$walletTransactionsArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -2916,6 +3573,11 @@ export type CustomerMembershipSelectCreateManyAndReturn<ExtArgs extends runtime.
   walletBalance?: boolean
   forfeitedAmount?: boolean
   forfeitedAt?: boolean
+  priceSnapshot?: boolean
+  walletCreditSnapshot?: boolean
+  paymentMethod?: boolean
+  paymentReference?: boolean
+  soldByStaffId?: boolean
   assignedById?: boolean
   removedById?: boolean
   removedAt?: boolean
@@ -2928,6 +3590,7 @@ export type CustomerMembershipSelectCreateManyAndReturn<ExtArgs extends runtime.
   branch?: boolean | Prisma.CustomerMembership$branchArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -2951,6 +3614,11 @@ export type CustomerMembershipSelectUpdateManyAndReturn<ExtArgs extends runtime.
   walletBalance?: boolean
   forfeitedAmount?: boolean
   forfeitedAt?: boolean
+  priceSnapshot?: boolean
+  walletCreditSnapshot?: boolean
+  paymentMethod?: boolean
+  paymentReference?: boolean
+  soldByStaffId?: boolean
   assignedById?: boolean
   removedById?: boolean
   removedAt?: boolean
@@ -2963,6 +3631,7 @@ export type CustomerMembershipSelectUpdateManyAndReturn<ExtArgs extends runtime.
   branch?: boolean | Prisma.CustomerMembership$branchArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -2986,6 +3655,11 @@ export type CustomerMembershipSelectScalar = {
   walletBalance?: boolean
   forfeitedAmount?: boolean
   forfeitedAt?: boolean
+  priceSnapshot?: boolean
+  walletCreditSnapshot?: boolean
+  paymentMethod?: boolean
+  paymentReference?: boolean
+  soldByStaffId?: boolean
   assignedById?: boolean
   removedById?: boolean
   removedAt?: boolean
@@ -2996,13 +3670,14 @@ export type CustomerMembershipSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CustomerMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salonId" | "branchId" | "customerId" | "membershipId" | "membershipNameSnapshot" | "discountPercentageSnapshot" | "durationMonthsSnapshot" | "startsAt" | "expiresAt" | "status" | "walletCredited" | "walletDebited" | "walletBalance" | "forfeitedAmount" | "forfeitedAt" | "assignedById" | "removedById" | "removedAt" | "invoiceId" | "jobCartAppointmentId" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["customerMembership"]>
+export type CustomerMembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salonId" | "branchId" | "customerId" | "membershipId" | "membershipNameSnapshot" | "discountPercentageSnapshot" | "durationMonthsSnapshot" | "startsAt" | "expiresAt" | "status" | "walletCredited" | "walletDebited" | "walletBalance" | "forfeitedAmount" | "forfeitedAt" | "priceSnapshot" | "walletCreditSnapshot" | "paymentMethod" | "paymentReference" | "soldByStaffId" | "assignedById" | "removedById" | "removedAt" | "invoiceId" | "jobCartAppointmentId" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["customerMembership"]>
 export type CustomerMembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salon?: boolean | Prisma.SalonDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.CustomerMembership$branchArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.CustomerMembership$walletTransactionsArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -3014,6 +3689,7 @@ export type CustomerMembershipIncludeCreateManyAndReturn<ExtArgs extends runtime
   branch?: boolean | Prisma.CustomerMembership$branchArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -3024,6 +3700,7 @@ export type CustomerMembershipIncludeUpdateManyAndReturn<ExtArgs extends runtime
   branch?: boolean | Prisma.CustomerMembership$branchArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   membership?: boolean | Prisma.MembershipDefaultArgs<ExtArgs>
+  soldByStaff?: boolean | Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>
   assignedBy?: boolean | Prisma.CustomerMembership$assignedByArgs<ExtArgs>
   removedBy?: boolean | Prisma.CustomerMembership$removedByArgs<ExtArgs>
   invoice?: boolean | Prisma.CustomerMembership$invoiceArgs<ExtArgs>
@@ -3038,6 +3715,7 @@ export type $CustomerMembershipPayload<ExtArgs extends runtime.Types.Extensions.
     customer: Prisma.$CustomerPayload<ExtArgs>
     membership: Prisma.$MembershipPayload<ExtArgs>
     walletTransactions: Prisma.$MembershipWalletTransactionPayload<ExtArgs>[]
+    soldByStaff: Prisma.$StaffPayload<ExtArgs> | null
     assignedBy: Prisma.$UserPayload<ExtArgs> | null
     removedBy: Prisma.$UserPayload<ExtArgs> | null
     invoice: Prisma.$InvoicePayload<ExtArgs> | null
@@ -3060,6 +3738,11 @@ export type $CustomerMembershipPayload<ExtArgs extends runtime.Types.Extensions.
     walletBalance: runtime.Decimal
     forfeitedAmount: runtime.Decimal
     forfeitedAt: Date | null
+    priceSnapshot: runtime.Decimal
+    walletCreditSnapshot: runtime.Decimal
+    paymentMethod: $Enums.PaymentMethod | null
+    paymentReference: string | null
+    soldByStaffId: string | null
     assignedById: string | null
     removedById: string | null
     removedAt: Date | null
@@ -3467,6 +4150,7 @@ export interface Prisma__CustomerMembershipClient<T, Null = never, ExtArgs exten
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   membership<T extends Prisma.MembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__MembershipClient<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   walletTransactions<T extends Prisma.CustomerMembership$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerMembership$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipWalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  soldByStaff<T extends Prisma.CustomerMembership$soldByStaffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerMembership$soldByStaffArgs<ExtArgs>>): Prisma.Prisma__StaffClient<runtime.Types.Result.GetResult<Prisma.$StaffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignedBy<T extends Prisma.CustomerMembership$assignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerMembership$assignedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   removedBy<T extends Prisma.CustomerMembership$removedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerMembership$removedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invoice<T extends Prisma.CustomerMembership$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerMembership$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3516,6 +4200,11 @@ export interface CustomerMembershipFieldRefs {
   readonly walletBalance: Prisma.FieldRef<"CustomerMembership", 'Decimal'>
   readonly forfeitedAmount: Prisma.FieldRef<"CustomerMembership", 'Decimal'>
   readonly forfeitedAt: Prisma.FieldRef<"CustomerMembership", 'DateTime'>
+  readonly priceSnapshot: Prisma.FieldRef<"CustomerMembership", 'Decimal'>
+  readonly walletCreditSnapshot: Prisma.FieldRef<"CustomerMembership", 'Decimal'>
+  readonly paymentMethod: Prisma.FieldRef<"CustomerMembership", 'PaymentMethod'>
+  readonly paymentReference: Prisma.FieldRef<"CustomerMembership", 'String'>
+  readonly soldByStaffId: Prisma.FieldRef<"CustomerMembership", 'String'>
   readonly assignedById: Prisma.FieldRef<"CustomerMembership", 'String'>
   readonly removedById: Prisma.FieldRef<"CustomerMembership", 'String'>
   readonly removedAt: Prisma.FieldRef<"CustomerMembership", 'DateTime'>
@@ -3965,6 +4654,25 @@ export type CustomerMembership$walletTransactionsArgs<ExtArgs extends runtime.Ty
   take?: number
   skip?: number
   distinct?: Prisma.MembershipWalletTransactionScalarFieldEnum | Prisma.MembershipWalletTransactionScalarFieldEnum[]
+}
+
+/**
+ * CustomerMembership.soldByStaff
+ */
+export type CustomerMembership$soldByStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Staff
+   */
+  select?: Prisma.StaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Staff
+   */
+  omit?: Prisma.StaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffInclude<ExtArgs> | null
+  where?: Prisma.StaffWhereInput
 }
 
 /**

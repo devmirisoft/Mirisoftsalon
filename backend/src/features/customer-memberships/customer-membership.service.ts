@@ -2,6 +2,7 @@ import { prisma } from "../../config/prisma.js";
 import {
   Prisma,
   type CustomerMembershipStatus,
+  type PaymentMethod,
 } from "../../generated/prisma/client.js";
 import { createAuditLog } from "../audit-logs/audit-log.service.js";
 import {
@@ -54,6 +55,7 @@ const historyInclude = {
       status: true,
     },
   },
+  soldByStaff: { select: { id: true, name: true, staffCode: true } },
   assignedBy: { select: { id: true, name: true, role: true } },
   removedBy: { select: { id: true, name: true, role: true } },
 } as const;
@@ -316,6 +318,9 @@ export const assignCustomerMembershipHistory = async (
     startsAt?: Date;
     expiresAt?: Date | null;
     walletCreditAmount?: number;
+    paymentMethod?: PaymentMethod;
+    paymentReference?: string;
+    soldByStaffId?: string;
     note?: string;
     invoiceId?: string;
     jobCartAppointmentId?: string;
@@ -358,6 +363,19 @@ export const assignCustomerMembershipHistory = async (
         400,
         "Only active memberships can be assigned"
       );
+    }
+
+    if (input.soldByStaffId) {
+      const staff = await tx.staff.findFirst({
+        where: { id: input.soldByStaffId, salonId: customer.salonId },
+        select: { id: true },
+      });
+      if (!staff) {
+        throw new CustomerMembershipError(
+          400,
+          "Selling staff must belong to the same salon as the customer"
+        );
+      }
     }
 
     const startsAt = input.startsAt ?? new Date();
@@ -412,6 +430,13 @@ export const assignCustomerMembershipHistory = async (
       });
     }
 
+    // Selling the plan funds its wallet. walletCreditAmount can differ from
+    // price when a plan is sold at a discount (pay 5000, get 6000 to spend).
+    const walletCredit =
+      input.walletCreditAmount !== undefined
+        ? new Prisma.Decimal(input.walletCreditAmount)
+        : membership.walletCreditAmount;
+
     const created = await tx.customerMembership.create({
       data: {
         salonId: customer.salonId,
@@ -421,9 +446,16 @@ export const assignCustomerMembershipHistory = async (
         membershipNameSnapshot: membership.name,
         discountPercentageSnapshot: membership.discountPercentage,
         durationMonthsSnapshot: membership.durationMonths,
+        priceSnapshot: membership.price,
+        walletCreditSnapshot: walletCredit,
         startsAt,
         expiresAt,
         assignedById: actor.userId,
+        ...(input.paymentMethod ? { paymentMethod: input.paymentMethod } : {}),
+        ...(input.paymentReference
+          ? { paymentReference: input.paymentReference }
+          : {}),
+        ...(input.soldByStaffId ? { soldByStaffId: input.soldByStaffId } : {}),
         ...(input.note ? { note: input.note } : {}),
         ...(input.invoiceId ? { invoiceId: input.invoiceId } : {}),
         ...(input.jobCartAppointmentId
@@ -437,12 +469,6 @@ export const assignCustomerMembershipHistory = async (
       data: { membershipId: membership.id },
     });
 
-    // Selling the plan funds its wallet. walletCreditAmount can differ from
-    // price when a plan is sold at a discount (pay 5000, get 6000 to spend).
-    const walletCredit =
-      input.walletCreditAmount !== undefined
-        ? new Prisma.Decimal(input.walletCreditAmount)
-        : membership.walletCreditAmount;
     const walletMovement = await creditPurchaseWallet(tx, {
       membership: created,
       amount: walletCredit,
@@ -480,6 +506,9 @@ export const assignCustomerMembershipHistory = async (
         status: created.status,
         durationMonths: membership.durationMonths,
         walletCredited: walletMovement?.balanceAfter ?? created.walletBalance,
+        price: membership.price,
+        paymentMethod: created.paymentMethod,
+        soldByStaffId: created.soldByStaffId,
       },
       ...audit,
     });

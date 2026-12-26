@@ -35,8 +35,10 @@ export type InvoiceAvgAggregateOutputType = {
   totalGstAmount: runtime.Decimal | null
   subtotalAmount: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
+  membershipDiscountAmount: runtime.Decimal | null
   processingFeeAmount: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
+  roundOffAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   balanceAmount: runtime.Decimal | null
@@ -51,8 +53,10 @@ export type InvoiceSumAggregateOutputType = {
   totalGstAmount: runtime.Decimal | null
   subtotalAmount: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
+  membershipDiscountAmount: runtime.Decimal | null
   processingFeeAmount: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
+  roundOffAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   balanceAmount: runtime.Decimal | null
@@ -91,8 +95,10 @@ export type InvoiceMinAggregateOutputType = {
   customerGst: string | null
   subtotalAmount: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
+  membershipDiscountAmount: runtime.Decimal | null
   processingFeeAmount: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
+  roundOffAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   balanceAmount: runtime.Decimal | null
@@ -137,8 +143,10 @@ export type InvoiceMaxAggregateOutputType = {
   customerGst: string | null
   subtotalAmount: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
+  membershipDiscountAmount: runtime.Decimal | null
   processingFeeAmount: runtime.Decimal | null
   taxAmount: runtime.Decimal | null
+  roundOffAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   balanceAmount: runtime.Decimal | null
@@ -183,8 +191,10 @@ export type InvoiceCountAggregateOutputType = {
   customerGst: number
   subtotalAmount: number
   discountAmount: number
+  membershipDiscountAmount: number
   processingFeeAmount: number
   taxAmount: number
+  roundOffAmount: number
   totalAmount: number
   paidAmount: number
   balanceAmount: number
@@ -207,8 +217,10 @@ export type InvoiceAvgAggregateInputType = {
   totalGstAmount?: true
   subtotalAmount?: true
   discountAmount?: true
+  membershipDiscountAmount?: true
   processingFeeAmount?: true
   taxAmount?: true
+  roundOffAmount?: true
   totalAmount?: true
   paidAmount?: true
   balanceAmount?: true
@@ -223,8 +235,10 @@ export type InvoiceSumAggregateInputType = {
   totalGstAmount?: true
   subtotalAmount?: true
   discountAmount?: true
+  membershipDiscountAmount?: true
   processingFeeAmount?: true
   taxAmount?: true
+  roundOffAmount?: true
   totalAmount?: true
   paidAmount?: true
   balanceAmount?: true
@@ -263,8 +277,10 @@ export type InvoiceMinAggregateInputType = {
   customerGst?: true
   subtotalAmount?: true
   discountAmount?: true
+  membershipDiscountAmount?: true
   processingFeeAmount?: true
   taxAmount?: true
+  roundOffAmount?: true
   totalAmount?: true
   paidAmount?: true
   balanceAmount?: true
@@ -309,8 +325,10 @@ export type InvoiceMaxAggregateInputType = {
   customerGst?: true
   subtotalAmount?: true
   discountAmount?: true
+  membershipDiscountAmount?: true
   processingFeeAmount?: true
   taxAmount?: true
+  roundOffAmount?: true
   totalAmount?: true
   paidAmount?: true
   balanceAmount?: true
@@ -355,8 +373,10 @@ export type InvoiceCountAggregateInputType = {
   customerGst?: true
   subtotalAmount?: true
   discountAmount?: true
+  membershipDiscountAmount?: true
   processingFeeAmount?: true
   taxAmount?: true
+  roundOffAmount?: true
   totalAmount?: true
   paidAmount?: true
   balanceAmount?: true
@@ -488,8 +508,10 @@ export type InvoiceGroupByOutputType = {
   customerGst: string | null
   subtotalAmount: runtime.Decimal
   discountAmount: runtime.Decimal
+  membershipDiscountAmount: runtime.Decimal
   processingFeeAmount: runtime.Decimal
   taxAmount: runtime.Decimal
+  roundOffAmount: runtime.Decimal
   totalAmount: runtime.Decimal
   paidAmount: runtime.Decimal
   balanceAmount: runtime.Decimal
@@ -557,8 +579,10 @@ export type InvoiceWhereInput = {
   customerGst?: Prisma.StringNullableFilter<"Invoice"> | string | null
   subtotalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -615,8 +639,10 @@ export type InvoiceOrderByWithRelationInput = {
   customerGst?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -677,8 +703,10 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
   customerGst?: Prisma.StringNullableFilter<"Invoice"> | string | null
   subtotalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -735,8 +763,10 @@ export type InvoiceOrderByWithAggregationInput = {
   customerGst?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -789,8 +819,10 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   customerGst?: Prisma.StringNullableWithAggregatesFilter<"Invoice"> | string | null
   subtotalAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalWithAggregatesFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -830,8 +862,10 @@ export type InvoiceCreateInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -888,8 +922,10 @@ export type InvoiceUncheckedCreateInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -936,8 +972,10 @@ export type InvoiceUpdateInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -994,8 +1032,10 @@ export type InvoiceUncheckedUpdateInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1047,8 +1087,10 @@ export type InvoiceCreateManyInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1088,8 +1130,10 @@ export type InvoiceUpdateManyMutationInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1134,8 +1178,10 @@ export type InvoiceUncheckedUpdateManyInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1200,8 +1246,10 @@ export type InvoiceCountOrderByAggregateInput = {
   customerGst?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -1222,8 +1270,10 @@ export type InvoiceAvgOrderByAggregateInput = {
   totalGstAmount?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -1262,8 +1312,10 @@ export type InvoiceMaxOrderByAggregateInput = {
   customerGst?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -1308,8 +1360,10 @@ export type InvoiceMinOrderByAggregateInput = {
   customerGst?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -1330,8 +1384,10 @@ export type InvoiceSumOrderByAggregateInput = {
   totalGstAmount?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  membershipDiscountAmount?: Prisma.SortOrder
   processingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundOffAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   balanceAmount?: Prisma.SortOrder
@@ -1686,8 +1742,10 @@ export type InvoiceCreateWithoutSalonInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1742,8 +1800,10 @@ export type InvoiceUncheckedCreateWithoutSalonInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1824,8 +1884,10 @@ export type InvoiceScalarWhereInput = {
   customerGst?: Prisma.StringNullableFilter<"Invoice"> | string | null
   subtotalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFilter<"Invoice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1865,8 +1927,10 @@ export type InvoiceCreateWithoutCustomerInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1921,8 +1985,10 @@ export type InvoiceUncheckedCreateWithoutCustomerInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1995,8 +2061,10 @@ export type InvoiceCreateWithoutCustomerMembershipsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2052,8 +2120,10 @@ export type InvoiceUncheckedCreateWithoutCustomerMembershipsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2115,8 +2185,10 @@ export type InvoiceUpdateWithoutCustomerMembershipsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2172,8 +2244,10 @@ export type InvoiceUncheckedUpdateWithoutCustomerMembershipsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2219,8 +2293,10 @@ export type InvoiceCreateWithoutMembershipWalletTransactionsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2276,8 +2352,10 @@ export type InvoiceUncheckedCreateWithoutMembershipWalletTransactionsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2339,8 +2417,10 @@ export type InvoiceUpdateWithoutMembershipWalletTransactionsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2396,8 +2476,10 @@ export type InvoiceUncheckedUpdateWithoutMembershipWalletTransactionsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2443,8 +2525,10 @@ export type InvoiceCreateWithoutCustomerTransactionsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2500,8 +2584,10 @@ export type InvoiceUncheckedCreateWithoutCustomerTransactionsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2563,8 +2649,10 @@ export type InvoiceUpdateWithoutCustomerTransactionsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2620,8 +2708,10 @@ export type InvoiceUncheckedUpdateWithoutCustomerTransactionsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2667,8 +2757,10 @@ export type InvoiceCreateWithoutCouponInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2723,8 +2815,10 @@ export type InvoiceUncheckedCreateWithoutCouponInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2797,8 +2891,10 @@ export type InvoiceCreateWithoutBranchInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2853,8 +2949,10 @@ export type InvoiceUncheckedCreateWithoutBranchInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2927,8 +3025,10 @@ export type InvoiceCreateWithoutAppointmentInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2983,8 +3083,10 @@ export type InvoiceUncheckedCreateWithoutAppointmentInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3047,8 +3149,10 @@ export type InvoiceUpdateWithoutAppointmentInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3103,8 +3207,10 @@ export type InvoiceUncheckedUpdateWithoutAppointmentInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3151,8 +3257,10 @@ export type InvoiceCreateWithoutItemsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3208,8 +3316,10 @@ export type InvoiceUncheckedCreateWithoutItemsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3271,8 +3381,10 @@ export type InvoiceUpdateWithoutItemsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3328,8 +3440,10 @@ export type InvoiceUncheckedUpdateWithoutItemsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3375,8 +3489,10 @@ export type InvoiceCreateWithoutCustomerPackagesInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3432,8 +3548,10 @@ export type InvoiceUncheckedCreateWithoutCustomerPackagesInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3495,8 +3613,10 @@ export type InvoiceUpdateWithoutCustomerPackagesInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3552,8 +3672,10 @@ export type InvoiceUncheckedUpdateWithoutCustomerPackagesInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3599,8 +3721,10 @@ export type InvoiceCreateWithoutPackageUsagesInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3656,8 +3780,10 @@ export type InvoiceUncheckedCreateWithoutPackageUsagesInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3719,8 +3845,10 @@ export type InvoiceUpdateWithoutPackageUsagesInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3776,8 +3904,10 @@ export type InvoiceUncheckedUpdateWithoutPackageUsagesInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3823,8 +3953,10 @@ export type InvoiceCreateWithoutPaymentsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3880,8 +4012,10 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3943,8 +4077,10 @@ export type InvoiceUpdateWithoutPaymentsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4000,8 +4136,10 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4051,8 +4189,10 @@ export type InvoiceCreateManySalonInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4092,8 +4232,10 @@ export type InvoiceUpdateWithoutSalonInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4148,8 +4290,10 @@ export type InvoiceUncheckedUpdateWithoutSalonInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4200,8 +4344,10 @@ export type InvoiceUncheckedUpdateManyWithoutSalonInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4245,8 +4391,10 @@ export type InvoiceCreateManyCustomerInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4286,8 +4434,10 @@ export type InvoiceUpdateWithoutCustomerInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4342,8 +4492,10 @@ export type InvoiceUncheckedUpdateWithoutCustomerInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4394,8 +4546,10 @@ export type InvoiceUncheckedUpdateManyWithoutCustomerInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4439,8 +4593,10 @@ export type InvoiceCreateManyCouponInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4480,8 +4636,10 @@ export type InvoiceUpdateWithoutCouponInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4536,8 +4694,10 @@ export type InvoiceUncheckedUpdateWithoutCouponInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4588,8 +4748,10 @@ export type InvoiceUncheckedUpdateManyWithoutCouponInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4633,8 +4795,10 @@ export type InvoiceCreateManyBranchInput = {
   customerGst?: string | null
   subtotalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4674,8 +4838,10 @@ export type InvoiceUpdateWithoutBranchInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4730,8 +4896,10 @@ export type InvoiceUncheckedUpdateWithoutBranchInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4782,8 +4950,10 @@ export type InvoiceUncheckedUpdateManyWithoutBranchInput = {
   customerGst?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDiscountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   processingFeeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   taxAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  roundOffAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   balanceAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -4913,8 +5083,10 @@ export type InvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   customerGst?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
+  membershipDiscountAmount?: boolean
   processingFeeAmount?: boolean
   taxAmount?: boolean
+  roundOffAmount?: boolean
   totalAmount?: boolean
   paidAmount?: boolean
   balanceAmount?: boolean
@@ -4972,8 +5144,10 @@ export type InvoiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   customerGst?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
+  membershipDiscountAmount?: boolean
   processingFeeAmount?: boolean
   taxAmount?: boolean
+  roundOffAmount?: boolean
   totalAmount?: boolean
   paidAmount?: boolean
   balanceAmount?: boolean
@@ -5023,8 +5197,10 @@ export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   customerGst?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
+  membershipDiscountAmount?: boolean
   processingFeeAmount?: boolean
   taxAmount?: boolean
+  roundOffAmount?: boolean
   totalAmount?: boolean
   paidAmount?: boolean
   balanceAmount?: boolean
@@ -5074,8 +5250,10 @@ export type InvoiceSelectScalar = {
   customerGst?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
+  membershipDiscountAmount?: boolean
   processingFeeAmount?: boolean
   taxAmount?: boolean
+  roundOffAmount?: boolean
   totalAmount?: boolean
   paidAmount?: boolean
   balanceAmount?: boolean
@@ -5087,7 +5265,7 @@ export type InvoiceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceCode" | "salonId" | "branchId" | "customerId" | "appointmentId" | "couponId" | "couponCodeSnapshot" | "couponDiscountAmount" | "invoiceType" | "invoiceDate" | "salonName" | "salonPhone" | "salonEmail" | "salonAddress" | "salonGst" | "serviceTaxableAmount" | "productTaxableAmount" | "serviceGstAmount" | "productGstAmount" | "totalGstAmount" | "gstNumberSnapshot" | "gstLegalNameSnapshot" | "gstStateCodeSnapshot" | "gstEnabledSnapshot" | "customerName" | "customerPhone" | "customerEmail" | "customerAddress" | "customerGst" | "subtotalAmount" | "discountAmount" | "processingFeeAmount" | "taxAmount" | "totalAmount" | "paidAmount" | "balanceAmount" | "status" | "paymentStatus" | "billingNote" | "footerNote" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
+export type InvoiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceCode" | "salonId" | "branchId" | "customerId" | "appointmentId" | "couponId" | "couponCodeSnapshot" | "couponDiscountAmount" | "invoiceType" | "invoiceDate" | "salonName" | "salonPhone" | "salonEmail" | "salonAddress" | "salonGst" | "serviceTaxableAmount" | "productTaxableAmount" | "serviceGstAmount" | "productGstAmount" | "totalGstAmount" | "gstNumberSnapshot" | "gstLegalNameSnapshot" | "gstStateCodeSnapshot" | "gstEnabledSnapshot" | "customerName" | "customerPhone" | "customerEmail" | "customerAddress" | "customerGst" | "subtotalAmount" | "discountAmount" | "membershipDiscountAmount" | "processingFeeAmount" | "taxAmount" | "roundOffAmount" | "totalAmount" | "paidAmount" | "balanceAmount" | "status" | "paymentStatus" | "billingNote" | "footerNote" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
 export type InvoiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salon?: boolean | Prisma.SalonDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.Invoice$branchArgs<ExtArgs>
@@ -5167,8 +5345,10 @@ export type $InvoicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     customerGst: string | null
     subtotalAmount: runtime.Decimal
     discountAmount: runtime.Decimal
+    membershipDiscountAmount: runtime.Decimal
     processingFeeAmount: runtime.Decimal
     taxAmount: runtime.Decimal
+    roundOffAmount: runtime.Decimal
     totalAmount: runtime.Decimal
     paidAmount: runtime.Decimal
     balanceAmount: runtime.Decimal
@@ -5645,8 +5825,10 @@ export interface InvoiceFieldRefs {
   readonly customerGst: Prisma.FieldRef<"Invoice", 'String'>
   readonly subtotalAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly discountAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
+  readonly membershipDiscountAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly processingFeeAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly taxAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
+  readonly roundOffAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly totalAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly paidAmount: Prisma.FieldRef<"Invoice", 'Decimal'>
   readonly balanceAmount: Prisma.FieldRef<"Invoice", 'Decimal'>

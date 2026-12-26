@@ -3,7 +3,8 @@ import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
 import { syncSuperAdmin } from "./features/auth/super-admin.sync.js";
 if (!process.env.VERCEL) {
-    const server = app.listen(Number(env.PORT), "0.0.0.0", () => {
+    // No host: binds "::" dual-stack, so `localhost` (::1 first on Windows) connects instantly.
+    const server = app.listen(Number(env.PORT), () => {
         console.log(`Server running on port ${env.PORT}`);
         void syncSuperAdmin().catch((error) => console.error("Super admin sync failed:", error));
     });

@@ -12,12 +12,17 @@ import { InvoiceModel } from "../Invoices/invoice.model.js";
 import { reverseUsedPackageUsagesForInvoice } from "../packages/package.service.js";
 import { normalizePhone } from "../public-booking/public-booking.service.js";
 import { reverseAppointmentConsumables } from "../stock/appointmentConsumableReversal.service.js";
+import { createStockMovement } from "../stock/stockMovement.service.js";
 import { calculateInvoiceGst } from "../Invoices/invoice-gst.service.js";
 import {
   getCurrentMembershipForCustomer,
   getCustomerMembershipHistory,
   resolveCurrentCustomerMembership,
 } from "../customer-memberships/customer-membership.service.js";
+import {
+  getSpendableWalletForCustomer,
+  spendFromMembershipWallet,
+} from "../membership-wallets/membership-wallet.service.js";
 import { checkStaffAvailabilityForSlot } from "../staff-availability/staffAvailability.service.js";
 
 type TransactionClient = Prisma.TransactionClient;
@@ -29,14 +34,35 @@ export type JobCartActor = {
   branchId?: string;
 };
 
+export const JOB_CART_PAYMENT_METHODS = [
+  "CASH",
+  "CARD",
+  "UPI",
+  "GPAY",
+  "PAYTM",
+  "PHONEPE",
+  "MEMBERSHIP_WALLET",
+  "OTHER",
+] as const;
+
+export type JobCartPaymentMethod = (typeof JOB_CART_PAYMENT_METHODS)[number];
+
+export type JobCartPaymentInput = {
+  method: JobCartPaymentMethod;
+  amount: number;
+  referenceNo?: string | undefined;
+  /** Which membership funds a MEMBERSHIP_WALLET row; defaults to expiry order. */
+  customerMembershipId?: string | undefined;
+};
+
 type JobCartBillingInput = {
   invoiceType?: "GST_INVOICE" | "BILL_OF_SUPPLY" | undefined;
   status?: "DRAFT" | "ISSUED" | undefined;
   discountAmount?: number | undefined;
   processingFeeAmount?: number | undefined;
-  taxPercent?: number | undefined;
   billingNote?: string | null | undefined;
   footerNote?: string | null | undefined;
+  payments?: JobCartPaymentInput[] | undefined;
 };
 
 type AuditContext = {
@@ -128,6 +154,9 @@ const jobCartInclude = {
               specialPrice: true,
               validityDays: true,
             },
+          },
+          product: {
+            select: { id: true, name: true, unit: true, sellingPrice: true },
           },
           soldByStaff: { select: { id: true, name: true } },
         },
@@ -225,8 +254,37 @@ const present = (cart: JobCartRecord) => ({
         package: item.package,
         createdAt: item.createdAt,
       })),
+    ...(cart.invoice?.items ?? [])
+      .filter((item) => item.itemType === "PRODUCT")
+      .map((item) => ({
+        id: item.id,
+        itemType: "PRODUCT" as const,
+        productId: item.productId,
+        serviceName: item.serviceName,
+        price: item.unitPrice,
+        quantity: item.quantity,
+        lineTotal: new Prisma.Decimal(item.quantity).mul(item.unitPrice),
+        soldByStaffId: item.soldByStaffId,
+        soldByStaff: item.soldByStaff,
+        product: item.product,
+        createdAt: item.createdAt,
+      })),
   ],
-  packageRedemptions: cart.packageUsageJobCarts,
+  // Flatten the balance each redeemed line draws from so the bill can show
+  // how many sessions of that package are left.
+  packageRedemptions: cart.packageUsageJobCarts.map((usage) => ({
+    ...usage,
+    items: usage.items.map((item) => ({
+      ...item,
+      serviceNameSnapshot:
+        item.customerPackageServiceBalance?.serviceNameSnapshot ?? null,
+      remainingQuantity: item.customerPackageServiceBalance
+        ? item.customerPackageServiceBalance.includedQuantity -
+          item.customerPackageServiceBalance.usedQuantity -
+          item.customerPackageServiceBalance.reservedQuantity
+        : null,
+    })),
+  })),
   invoice: cart.invoice,
 });
 
@@ -264,6 +322,17 @@ const requireCreateScope = (
     throw new JobCartError(404, "Branch not found");
   }
   return { salonId, branchId };
+};
+
+export const assertNotPast = (startTime: Date) => {
+  // Walk-in carts are stamped "now" by the client, so by the time the request
+  // lands and the transaction reads run, that stamp is already a few seconds
+  // old. Allow a grace window for round-trip and clock skew.
+  // ponytail: fixed 5-minute window; make it configurable if branches ever
+  // need a stricter or looser backdating rule.
+  if (startTime.getTime() < Date.now() - 5 * 60_000) {
+    throw new JobCartError(400, "Job cart start time cannot be in the past");
+  }
 };
 
 const durationMinutes = (service: {
@@ -403,11 +472,10 @@ const assertNoConflict = async (
       ? { excludeAppointmentId: input.excludeAppointmentId }
       : {}),
   });
-  if (!availability.available) {
-    throw new JobCartError(
-      availability.reason === "APPOINTMENT_CONFLICT" ? 409 : 400,
-      availability.message
-    );
+  // Job carts are walk-ins: roster/shift slots don't gate them, only a real
+  // double-booking against an existing appointment does.
+  if (!availability.available && availability.reason === "APPOINTMENT_CONFLICT") {
+    throw new JobCartError(409, availability.message);
   }
 };
 
@@ -533,8 +601,8 @@ const recalculateCart = async (
     );
   }
 
-  const packageItems = cart.invoice.items.filter(
-    (item) => item.itemType === "PACKAGE"
+  const keptInvoiceItems = cart.invoice.items.filter(
+    (item) => item.itemType === "PACKAGE" || item.itemType === "PRODUCT"
   );
   const paidServices = cart.services.filter(
     (item) => !item.customerPackageUsageItemId
@@ -543,10 +611,19 @@ const recalculateCart = async (
     (sum, item) => sum.add(item.price),
     new Prisma.Decimal(0)
   );
-  const subtotal = packageItems.reduce(
-    (sum, item) => sum.add(item.lineTotal),
+  const subtotal = keptInvoiceItems.reduce(
+    (sum, item) => sum.add(new Prisma.Decimal(item.quantity).mul(item.unitPrice)),
     serviceSubtotal
   );
+  // A PACKAGE line is a package being sold, which is a service entitlement, so
+  // the membership discount covers it. A PRODUCT is retail and never is.
+  const membershipEligibleSubtotal = keptInvoiceItems
+    .filter((item) => item.itemType !== "PRODUCT")
+    .reduce(
+      (sum, item) =>
+        sum.add(new Prisma.Decimal(item.quantity).mul(item.unitPrice)),
+      serviceSubtotal
+    );
   const currentMembership = await resolveCurrentCustomerMembership(tx, {
     customerId: cart.customerId,
     actor,
@@ -555,8 +632,11 @@ const recalculateCart = async (
   const membershipPercentage =
     currentMembership?.discountPercentageSnapshot ?? new Prisma.Decimal(0);
   const membershipDiscount = Prisma.Decimal.min(
-    subtotal.mul(membershipPercentage).div(100).toDecimalPlaces(2),
-    subtotal
+    membershipEligibleSubtotal
+      .mul(membershipPercentage)
+      .div(100)
+      .toDecimalPlaces(2),
+    membershipEligibleSubtotal
   );
   const total = subtotal.minus(membershipDiscount).toDecimalPlaces(2);
   const totalDurationMinutes = cart.services.reduce(
@@ -799,7 +879,7 @@ export const getJobCartReferences = async (
         })
       : [];
   if (!salonId) {
-    return { salons, branches: [], staff: [], services: [] };
+    return { salons, branches: [], staff: [], services: [], products: [] };
   }
   const salon = await prisma.salon.findFirst({
     where: { id: salonId, status: true },
@@ -808,6 +888,7 @@ export const getJobCartReferences = async (
       name: true,
       gstEnabled: true,
       serviceGstRate: true,
+      productGstRate: true,
     },
   });
   const branchId = branchScopedRoles.has(actor.role)
@@ -823,7 +904,7 @@ export const getJobCartReferences = async (
   const resourceBranchWhere = branchId
     ? { OR: [{ branchId: null }, { branchId }] }
     : {};
-  const [branches, staff, services] = await Promise.all([
+  const [branches, staff, services, products] = await Promise.all([
     prisma.branch.findMany({
       where: branchWhere,
       select: { id: true, name: true, salonId: true },
@@ -848,6 +929,24 @@ export const getJobCartReferences = async (
       },
       orderBy: { name: "asc" },
     }),
+    prisma.product.findMany({
+      where: {
+        salonId,
+        status: true,
+        isRetailProduct: true,
+        ...resourceBranchWhere,
+      },
+      select: {
+        id: true,
+        name: true,
+        sku: true,
+        unit: true,
+        sellingPrice: true,
+        currentStock: true,
+        branchId: true,
+      },
+      orderBy: { name: "asc" },
+    }),
   ]);
   const packages = await prisma.servicePackage.findMany({
     where: {
@@ -869,8 +968,12 @@ export const getJobCartReferences = async (
     },
     orderBy: { name: "asc" },
   });
-  return { salons, salon, branches, staff, services, packages };
+  return { salons, salon, branches, staff, services, products, packages };
 };
+
+// No bills yet means no average, not a divide-by-zero NaN.
+export const averagePerInvoice = (totalSpent: number, invoiceCount: number) =>
+  invoiceCount > 0 ? totalSpent / invoiceCount : 0;
 
 export const getJobCartCustomerSummary = async (
   actor: JobCartActor,
@@ -944,7 +1047,12 @@ export const getJobCartCustomerSummary = async (
     status: "COMPLETED",
     ...(branchScopedRoles.has(actor.role) ? branchWhere : {}),
   };
-  const [visits, activePackages, recentInvoices] = await Promise.all([
+  const invoiceWhere: Prisma.InvoiceWhereInput = {
+    customerId: customer.id,
+    ...(branchScopedRoles.has(actor.role) ? branchWhere : {}),
+  };
+  const [visits, activePackages, recentInvoices, spend, productPurchases] =
+    await Promise.all([
     prisma.appointment.findMany({
       where: appointmentWhere,
       select: {
@@ -968,6 +1076,9 @@ export const getJobCartCustomerSummary = async (
         validUntil: true,
         status: true,
         soldByStaff: { select: { name: true } },
+        maxRedemptionsSnapshot: true,
+        usedRedemptions: true,
+        reservedRedemptions: true,
         serviceBalances: {
           orderBy: { serviceNameSnapshot: "asc" },
         },
@@ -991,6 +1102,30 @@ export const getJobCartCustomerSummary = async (
       },
       orderBy: { invoiceDate: "desc" },
       take: 10,
+    }),
+    prisma.invoice.aggregate({
+      where: { ...invoiceWhere, status: { not: "CANCELLED" } },
+      _sum: { totalAmount: true, paidAmount: true },
+      _count: { _all: true },
+    }),
+    prisma.invoiceItem.findMany({
+      where: {
+        itemType: "PRODUCT",
+        invoice: { ...invoiceWhere, status: { not: "CANCELLED" } },
+      },
+      select: {
+        id: true,
+        description: true,
+        quantity: true,
+        unitPrice: true,
+        lineTotal: true,
+        soldByStaff: { select: { name: true } },
+        invoice: {
+          select: { id: true, invoiceCode: true, invoiceDate: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 100,
     }),
   ]);
 
@@ -1019,10 +1154,26 @@ export const getJobCartCustomerSummary = async (
       right.recent.getTime() - left.recent.getTime()
   )[0];
 
+  const totalSpent = Number(spend._sum.totalAmount ?? 0);
+  const invoiceCount = spend._count._all;
+  const averageSpend = averagePerInvoice(totalSpent, invoiceCount);
+
   return {
     customerId: customer.id,
     customerName: customer.name,
     phone: customer.phone,
+    email: customer.email,
+    customerCode: customer.customerCode,
+    gst: customer.gst,
+    dob: customer.dob,
+    anniversaryDate: customer.anniversaryDate,
+    customerStatus: customer.status,
+    customNotes: customer.customNotes,
+    customerSince: customer.createdAt,
+    totalSpent,
+    totalPaid: Number(spend._sum.paidAmount ?? 0),
+    invoiceCount,
+    averageSpend,
     membershipName:
       currentMembership?.membershipNameSnapshot ??
       latestMembership?.membershipNameSnapshot ??
@@ -1052,6 +1203,13 @@ export const getJobCartCustomerSummary = async (
       validUntil: item.validUntil,
       status: item.status,
       soldByStaffName: item.soldByStaff?.name ?? null,
+      maxRedemptions: item.maxRedemptionsSnapshot,
+      remainingRedemptions:
+        item.maxRedemptionsSnapshot === null
+          ? null
+          : item.maxRedemptionsSnapshot -
+            item.usedRedemptions -
+            item.reservedRedemptions,
       serviceBalances: item.serviceBalances.map((balance) => ({
         balanceId: balance.id,
         serviceId: balance.serviceId,
@@ -1064,6 +1222,17 @@ export const getJobCartCustomerSummary = async (
           balance.usedQuantity -
           balance.reservedQuantity,
       })),
+    })),
+    productPurchases: productPurchases.map((item) => ({
+      itemId: item.id,
+      productName: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      lineTotal: item.lineTotal,
+      soldByStaffName: item.soldByStaff?.name ?? null,
+      invoiceId: item.invoice.id,
+      invoiceCode: item.invoice.invoiceCode,
+      date: item.invoice.invoiceDate,
     })),
     recentInvoices: recentInvoices.map((invoice) => ({
       invoiceId: invoice.id,
@@ -1090,7 +1259,11 @@ export const createJobCart = async (
     startTime: Date;
     staffId?: string;
     serviceIds: string[];
-    serviceItems?: Array<{ serviceId: string; staffId?: string | undefined }>;
+    serviceItems?: Array<{
+      serviceId: string;
+      staffId?: string | undefined;
+      price?: number | undefined;
+    }>;
     bookingNote?: string;
     internalNote?: string;
   },
@@ -1125,6 +1298,22 @@ export const createJobCart = async (
         item.staffId,
       ])
     );
+    // Price is overridable per row at the counter; fall back to the catalog.
+    const priceByServiceId = new Map(
+      services.map((service) => {
+        const override = (input.serviceItems ?? []).find(
+          (item) => item.serviceId === service.id
+        )?.price;
+        return [
+          service.id,
+          override === undefined
+            ? new Prisma.Decimal(service.price)
+            : new Prisma.Decimal(override),
+        ];
+      })
+    );
+    const priceOf = (serviceId: string) =>
+      priceByServiceId.get(serviceId) ?? new Prisma.Decimal(0);
     const appointmentStaffId =
       input.staffId ??
       services
@@ -1134,9 +1323,7 @@ export const createJobCart = async (
       (sum, service) => sum + durationMinutes(service),
       0
     );
-    if (input.startTime < new Date()) {
-      throw new JobCartError(400, "Job cart start time cannot be in the past");
-    }
+    assertNotPast(input.startTime);
     const endTime = new Date(
       input.startTime.getTime() + Math.max(duration, 30) * 60_000
     );
@@ -1185,7 +1372,7 @@ export const createJobCart = async (
         endTime,
         totalDurationMinutes: duration,
         estimatedAmount: services.reduce(
-          (sum, service) => sum + Number(service.price),
+          (sum, service) => sum + priceOf(service.id).toNumber(),
           0
         ),
         status: "SCHEDULED",
@@ -1198,7 +1385,7 @@ export const createJobCart = async (
           return {
             serviceId: service.id,
             serviceName: service.name,
-            price: Number(service.price),
+            price: priceOf(service.id).toNumber(),
             ...(serviceStaffId ? { staffId: serviceStaffId } : {}),
             ...(service.durationValue !== null
               ? { durationValue: service.durationValue }
@@ -1215,7 +1402,7 @@ export const createJobCart = async (
       audit,
     });
     const subtotal = services.reduce(
-      (sum, service) => sum.add(service.price),
+      (sum, service) => sum.add(priceOf(service.id)),
       new Prisma.Decimal(0)
     );
     const discount = membership
@@ -1280,11 +1467,11 @@ export const createJobCart = async (
             description: service.name,
             serviceName: service.name,
             quantity: 1,
-            unitPrice: Number(service.price),
+            unitPrice: priceOf(service.id).toNumber(),
             discountAmount: 0,
             taxPercent: 0,
             taxAmount: 0,
-            lineTotal: Number(service.price),
+            lineTotal: priceOf(service.id).toNumber(),
           };
         }),
       },
@@ -1354,9 +1541,7 @@ export const updateJobCart = async (
       staffId
     );
     const startTime = input.startTime ?? existing.startTime;
-    if (input.startTime !== undefined && startTime < new Date()) {
-      throw new JobCartError(400, "Job cart start time cannot be in the past");
-    }
+    if (input.startTime !== undefined) assertNotPast(startTime);
     const endTime = new Date(
       startTime.getTime() +
         Math.max(existing.totalDurationMinutes, 30) * 60_000
@@ -1426,9 +1611,11 @@ export const addJobCartItem = async (
   actor: JobCartActor,
   id: string,
   input: {
-    itemType: "SERVICE" | "PACKAGE";
+    itemType: "SERVICE" | "PACKAGE" | "PRODUCT";
     serviceId?: string;
     packageId?: string;
+    productId?: string;
+    quantity?: number;
     staffId?: string;
   },
   audit: AuditContext
@@ -1437,7 +1624,77 @@ export const addJobCartItem = async (
     await tx.$queryRaw`SELECT "id" FROM "Appointment" WHERE "id" = ${id} FOR UPDATE`;
     const existing = await requireCart(tx, id, actor);
     requireMutable(existing);
-    if (input.itemType === "PACKAGE") {
+    if (input.itemType === "PRODUCT") {
+      const product = await tx.product.findFirst({
+        where: {
+          id: input.productId ?? "__missing__",
+          salonId: existing.salonId,
+          status: true,
+          isRetailProduct: true,
+          OR: [{ branchId: null }, { branchId: existing.branchId }],
+        },
+      });
+      if (!product) throw new JobCartError(400, "Product is unavailable");
+      if (
+        existing.invoice!.items.some(
+          (item) => item.itemType === "PRODUCT" && item.productId === product.id
+        )
+      ) {
+        throw new JobCartError(409, "Product is already in the job cart");
+      }
+      const quantity = input.quantity ?? 1;
+      if (product.currentStock.lt(quantity)) {
+        throw new JobCartError(409, `Only ${product.currentStock} left in stock`);
+      }
+      if (input.staffId) {
+        await validateStaff(
+          tx,
+          existing.salonId,
+          existing.branchId!,
+          input.staffId
+        );
+      }
+      const item = await tx.invoiceItem.create({
+        data: {
+          invoiceId: existing.invoice!.id,
+          itemType: "PRODUCT",
+          productId: product.id,
+          soldByStaffId: input.staffId ?? null,
+          itemCode: product.sku ?? product.id.slice(0, 8),
+          description: product.name,
+          serviceName: product.name,
+          quantity,
+          unitPrice: product.sellingPrice,
+          discountAmount: 0,
+          taxPercent: 0,
+          taxAmount: 0,
+          lineTotal: product.sellingPrice.mul(quantity),
+        },
+      });
+      await recalculateCart(tx, id, actor, audit);
+      await createAuditLog({
+        tx,
+        salonId: existing.salonId,
+        branchId: existing.branchId,
+        userId: actor.userId,
+        module: "JOB_CART",
+        action: "UPDATE",
+        entityId: id,
+        entityCode: existing.appointmentCode,
+        entityName: existing.customer.name,
+        description: `Product ${product.name} added to job cart ${existing.appointmentCode}`,
+        newData: {
+          itemId: item.id,
+          itemType: "PRODUCT",
+          productId: product.id,
+          productName: product.name,
+          quantity,
+          price: product.sellingPrice,
+          soldByStaffId: input.staffId,
+        },
+        ...audit,
+      });
+    } else if (input.itemType === "PACKAGE") {
       const servicePackage = await tx.servicePackage.findFirst({
         where: {
           id: input.packageId ?? "__missing__",
@@ -1618,7 +1875,9 @@ export const removeJobCartItem = async (
       (service) => service.id === itemId
     );
     const packageItem = existing.invoice!.items.find(
-      (item) => item.id === itemId && item.itemType === "PACKAGE"
+      (item) =>
+        item.id === itemId &&
+        (item.itemType === "PACKAGE" || item.itemType === "PRODUCT")
     );
     if (!serviceItem && !packageItem) {
       throw new JobCartError(404, "Job cart item not found");
@@ -1639,14 +1898,17 @@ export const removeJobCartItem = async (
       entityId: id,
       entityCode: existing.appointmentCode,
       entityName: existing.customer.name,
-      description: `${serviceItem ? "Service" : "Package"} ${
+      description: `${
+        serviceItem ? "Service" : packageItem!.itemType === "PRODUCT" ? "Product" : "Package"
+      } ${
         serviceItem?.serviceName ?? packageItem!.serviceName
       } removed from job cart ${existing.appointmentCode}`,
       oldData: {
         itemId,
-        itemType: serviceItem ? "SERVICE" : "PACKAGE",
+        itemType: serviceItem ? "SERVICE" : packageItem!.itemType,
         serviceId: serviceItem?.serviceId,
         packageId: packageItem?.packageId,
+        productId: packageItem?.productId,
         itemName: serviceItem?.serviceName ?? packageItem?.serviceName,
         price: serviceItem?.price ?? packageItem?.unitPrice,
       },
@@ -1696,6 +1958,18 @@ const cancelReservedUsage = async (
       await tx.invoiceItem.delete({ where: { id: item.invoiceItem.id } });
     }
   }
+  const totalQuantity = usage.items.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+  await tx.$queryRaw`SELECT "id" FROM "CustomerPackage" WHERE "id" = ${usage.customerPackageId} FOR UPDATE`;
+  await tx.customerPackage.updateMany({
+    where: {
+      id: usage.customerPackageId,
+      reservedRedemptions: { gte: totalQuantity },
+    },
+    data: { reservedRedemptions: { decrement: totalQuantity } },
+  });
   const cancelled = await tx.customerPackageUsage.update({
     where: { id: usage.id },
     data: { status: "CANCELLED", cancelledAt: new Date() },
@@ -1763,6 +2037,23 @@ export const addJobCartPackageRedemption = async (
       throw new JobCartError(400, "Package is not valid for this branch");
     }
 
+    const totalRequested = input.items.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
+    if (customerPackage.maxRedemptionsSnapshot !== null) {
+      const remainingRedemptions =
+        customerPackage.maxRedemptionsSnapshot -
+        customerPackage.usedRedemptions -
+        customerPackage.reservedRedemptions;
+      if (remainingRedemptions < totalRequested) {
+        throw new JobCartError(
+          409,
+          `Only ${remainingRedemptions} redemption(s) remain on this package`
+        );
+      }
+    }
+
     const balances = new Map(
       customerPackage.serviceBalances.map((balance) => [
         balance.serviceId,
@@ -1795,6 +2086,24 @@ export const addJobCartPackageRedemption = async (
           existing.branchId!,
           requested.staffId
         );
+      }
+    }
+
+    if (customerPackage.maxRedemptionsSnapshot !== null) {
+      const reserved = await tx.customerPackage.updateMany({
+        where: {
+          id: customerPackage.id,
+          maxRedemptionsSnapshot: {
+            gte:
+              customerPackage.usedRedemptions +
+              customerPackage.reservedRedemptions +
+              totalRequested,
+          },
+        },
+        data: { reservedRedemptions: { increment: totalRequested } },
+      });
+      if (reserved.count !== 1) {
+        throw new JobCartError(409, "Package redemption balance changed");
       }
     }
 
@@ -1969,6 +2278,21 @@ const useReservedPackageRedemptions = async (
         throw new JobCartError(409, "Package reservation balance changed");
       }
     }
+    const totalQuantity = usage.items.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
+    await tx.$queryRaw`SELECT "id" FROM "CustomerPackage" WHERE "id" = ${usage.customerPackageId} FOR UPDATE`;
+    await tx.customerPackage.updateMany({
+      where: {
+        id: usage.customerPackageId,
+        reservedRedemptions: { gte: totalQuantity },
+      },
+      data: {
+        reservedRedemptions: { decrement: totalQuantity },
+        usedRedemptions: { increment: totalQuantity },
+      },
+    });
     await tx.customerPackageUsage.update({
       where: { id: usage.id },
       data: { status: "USED", usedAt: new Date() },
@@ -1993,11 +2317,19 @@ const useReservedPackageRedemptions = async (
     const balances = await tx.customerPackageServiceBalance.findMany({
       where: { customerPackageId },
     });
+    const customerPackage = await tx.customerPackage.findUniqueOrThrow({
+      where: { id: customerPackageId },
+      select: { maxRedemptionsSnapshot: true, usedRedemptions: true },
+    });
+    const redemptionsExhausted =
+      customerPackage.maxRedemptionsSnapshot !== null &&
+      customerPackage.usedRedemptions >= customerPackage.maxRedemptionsSnapshot;
     if (
-      balances.length > 0 &&
-      balances.every(
-        (balance) => balance.usedQuantity >= balance.includedQuantity
-      )
+      redemptionsExhausted ||
+      (balances.length > 0 &&
+        balances.every(
+          (balance) => balance.usedQuantity >= balance.includedQuantity
+        ))
     ) {
       await tx.customerPackage.update({
         where: { id: customerPackageId },
@@ -2005,6 +2337,145 @@ const useReservedPackageRedemptions = async (
       });
     }
   }
+};
+
+/**
+ * Records the payments collected at the counter against the job cart invoice.
+ * Runs inside the caller's transaction so a wallet debit, a Payment row and the
+ * invoice totals either all land or all roll back -- unlike
+ * payInvoiceFromMembershipWallet, which opens a transaction of its own.
+ *
+ * Anything short of the total leaves the invoice PARTIALLY_PAID rather than
+ * failing, so a counter can take what the customer has now.
+ */
+const settleJobCartPayments = async (
+  tx: TransactionClient,
+  cart: JobCartRecord,
+  payments: JobCartPaymentInput[],
+  actor: JobCartActor,
+  audit: AuditContext
+) => {
+  const invoice = cart.invoice!;
+  const walletActor = {
+    userId: actor.userId,
+    role: actor.role,
+    ...(actor.salonId ? { salonId: actor.salonId } : {}),
+    ...(actor.branchId ? { branchId: actor.branchId } : {}),
+  };
+  const total = invoice.totalAmount;
+  let paid = new Prisma.Decimal(0);
+  const recorded: { method: string; amount: Prisma.Decimal; membershipId?: string }[] =
+    [];
+
+  for (const entry of payments) {
+    const amount = new Prisma.Decimal(entry.amount).toDecimalPlaces(2);
+    if (amount.lte(0)) continue;
+    if (paid.plus(amount).gt(total)) {
+      throw new JobCartError(
+        400,
+        "Payments cannot exceed the invoice total"
+      );
+    }
+
+    if (entry.method === "MEMBERSHIP_WALLET") {
+      // Draw from the named membership, else from the ones expiring soonest so
+      // funds that lapse first get used first.
+      const sources = entry.customerMembershipId
+        ? [{ id: entry.customerMembershipId }]
+        : (
+            await getSpendableWalletForCustomer(
+              tx,
+              walletActor,
+              cart.customerId
+            )
+          ).memberships;
+      let outstanding = amount;
+      for (const source of sources) {
+        if (outstanding.lte(0)) break;
+        const movement = await spendFromMembershipWallet(tx, {
+          actor: walletActor,
+          customerMembershipId: source.id,
+          amount: outstanding,
+          allowPartial: !entry.customerMembershipId,
+          invoiceId: invoice.id,
+          jobCartAppointmentId: cart.id,
+          narration: `Job cart ${cart.appointmentCode} paid from membership wallet`,
+        });
+        if (!movement) continue;
+        const spent = new Prisma.Decimal(movement.ledger.debit).toDecimalPlaces(2);
+        outstanding = outstanding.minus(spent);
+        paid = paid.plus(spent);
+        recorded.push({
+          method: entry.method,
+          amount: spent,
+          membershipId: source.id,
+        });
+      }
+      if (outstanding.gt(0)) {
+        throw new JobCartError(
+          400,
+          "Insufficient membership wallet balance, collect the rest by another method"
+        );
+      }
+      continue;
+    }
+
+    paid = paid.plus(amount);
+    recorded.push({ method: entry.method, amount });
+  }
+
+  for (const row of recorded) {
+    await tx.payment.create({
+      data: {
+        salonId: cart.salonId,
+        ...(cart.branchId ? { branchId: cart.branchId } : {}),
+        customerId: cart.customerId,
+        invoiceId: invoice.id,
+        amount: row.amount,
+        method: row.method as Prisma.PaymentCreateInput["method"],
+        note: `Collected on job cart ${cart.appointmentCode}`,
+      },
+    });
+  }
+
+  const paidAmount = paid.toDecimalPlaces(2);
+  const balanceAmount = total.minus(paidAmount).toDecimalPlaces(2);
+  const paymentStatus = balanceAmount.lte(0)
+    ? "PAID"
+    : paidAmount.gt(0)
+      ? "PARTIALLY_PAID"
+      : "UNPAID";
+
+  await tx.invoice.update({
+    where: { id: invoice.id },
+    data: { paidAmount, balanceAmount, paymentStatus },
+  });
+
+  if (balanceAmount.gt(0)) {
+    await tx.customer.update({
+      where: { id: cart.customerId },
+      data: { outstandingAmount: { increment: balanceAmount } },
+    });
+  }
+
+  if (paidAmount.gt(0)) {
+    await createAuditLog({
+      tx,
+      salonId: cart.salonId,
+      branchId: cart.branchId,
+      userId: actor.userId,
+      module: "PAYMENT",
+      action: "PAYMENT_RECORDED",
+      entityId: invoice.id,
+      entityCode: invoice.invoiceCode,
+      entityName: cart.customer.name,
+      description: `Job cart ${cart.appointmentCode} settled at the counter`,
+      newData: { paidAmount, balanceAmount, paymentStatus, payments: recorded },
+      ...audit,
+    });
+  }
+
+  return { paidAmount, balanceAmount, paymentStatus };
 };
 
 export const confirmJobCart = async (
@@ -2021,6 +2492,12 @@ export const confirmJobCart = async (
       throw new JobCartError(
         400,
         "Add at least one service or package before confirming"
+      );
+    }
+    if (billing.status === "DRAFT" && billing.payments?.length) {
+      throw new JobCartError(
+        400,
+        "A draft invoice cannot take payment, issue it instead"
       );
     }
     await assertNoStaffConflicts(tx, {
@@ -2046,29 +2523,34 @@ export const confirmJobCart = async (
       actor,
       audit,
     });
+    // Membership covers services and package sales, never retail products:
+    // a member pays list price for a shampoo.
+    const membershipEligibleSubtotal = existing.invoice.items
+      .filter((item) => item.itemType !== "PRODUCT")
+      .reduce(
+        (sum, item) =>
+          sum.plus(new Prisma.Decimal(item.quantity).mul(item.unitPrice)),
+        new Prisma.Decimal(0)
+      )
+      .toDecimalPlaces(2);
     const membershipDiscount = currentMembership
-      ? Prisma.Decimal.min(
-          existing.invoice.subtotalAmount
-            .mul(currentMembership.discountPercentageSnapshot)
-            .div(100),
-          existing.invoice.subtotalAmount.minus(manualDiscount)
-        ).toDecimalPlaces(2)
+      ? Prisma.Decimal.max(
+          Prisma.Decimal.min(
+            membershipEligibleSubtotal
+              .mul(currentMembership.discountPercentageSnapshot)
+              .div(100),
+            membershipEligibleSubtotal.minus(manualDiscount)
+          ).toDecimalPlaces(2),
+          new Prisma.Decimal(0)
+        )
       : new Prisma.Decimal(0);
     const discountAmount = Prisma.Decimal.min(
       manualDiscount.plus(membershipDiscount),
       existing.invoice.subtotalAmount
     ).toDecimalPlaces(2);
-    const taxPercent =
-      billing.taxPercent === undefined ? null : decimalOrZero(billing.taxPercent);
-    const gstSettings =
-      taxPercent && invoiceType === "GST_INVOICE"
-        ? {
-            ...existing.salon,
-            gstEnabled: true,
-            serviceGstRate: taxPercent,
-            productGstRate: taxPercent,
-          }
-        : existing.salon;
+    // Tax rates come from the salon's GST settings (per service/product rate),
+    // so the biller never picks a percentage by hand.
+    const gstSettings = existing.salon;
     const calculation = calculateInvoiceGst(
       {
         invoiceType,
@@ -2076,6 +2558,9 @@ export const confirmJobCart = async (
         couponDiscountAmount: existing.invoice.couponDiscountAmount,
         processingFeeAmount: processingFee,
         items: existing.invoice.items,
+        membershipDiscountAmount: membershipDiscount,
+        // Counter billing is settled in cash, so the payable is a whole rupee.
+        roundTotal: true,
       },
       gstSettings
     );
@@ -2100,6 +2585,8 @@ export const confirmJobCart = async (
       data: {
         invoiceType,
         discountAmount,
+        membershipDiscountAmount: membershipDiscount,
+        roundOffAmount: calculation.roundOffAmount,
         processingFeeAmount: processingFee,
         serviceTaxableAmount: calculation.serviceTaxableAmount,
         productTaxableAmount: calculation.productTaxableAmount,
@@ -2140,6 +2627,47 @@ export const confirmJobCart = async (
         allowWalkInJobCart: true,
         ...audit,
       });
+      if (billing.payments?.length) {
+        // Re-read so the settlement works from the rounded, issued totals
+        // rather than the pre-calculation snapshot.
+        const issued = await requireCart(tx, id, actor);
+        await settleJobCartPayments(
+          tx,
+          issued,
+          billing.payments,
+          actor,
+          audit
+        );
+      }
+    }
+    const productItems = existing.invoice.items.filter(
+      (item) => item.itemType === "PRODUCT" && item.productId
+    );
+    for (const item of [...productItems].sort((left, right) =>
+      left.productId!.localeCompare(right.productId!)
+    )) {
+      try {
+        await createStockMovement({
+          tx,
+          salonId: existing.salonId,
+          ...(existing.branchId ? { branchId: existing.branchId } : {}),
+          productId: item.productId!,
+          type: "RETAIL_SALE",
+          quantity: item.quantity,
+          referenceType: "JOB_CART",
+          referenceId: existing.id,
+          reason: `Sold in job cart ${existing.appointmentCode}`,
+          ...(actor.userId ? { createdById: actor.userId } : {}),
+        });
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message.toLowerCase().includes("insufficient stock")
+        ) {
+          throw new JobCartError(409, `Insufficient stock for ${item.serviceName}`);
+        }
+        throw error;
+      }
     }
     const packageItems = existing.invoice.items.filter(
       (item) => item.itemType === "PACKAGE" && item.packageId
@@ -2167,6 +2695,7 @@ export const confirmJobCart = async (
           totalPriceSnapshot: servicePackage.totalPrice,
           specialPriceSnapshot: item.unitPrice,
           validityDaysSnapshot: servicePackage.validityDays,
+          maxRedemptionsSnapshot: servicePackage.maxRedemptions,
           purchasedAt,
           validUntil,
           status: "ACTIVE",
@@ -2232,6 +2761,40 @@ export const confirmJobCart = async (
     return present(await requireCart(tx, id, actor));
   });
 
+// Puts retail products sold on a confirmed job cart back into stock when it is
+// cancelled. Mirrors reverseAppointmentConsumables, which handles consumables.
+const returnJobCartProducts = async (
+  tx: TransactionClient,
+  cart: JobCartRecord,
+  createdById?: string
+) => {
+  const sales = await tx.productStockMovement.findMany({
+    where: {
+      salonId: cart.salonId,
+      type: "RETAIL_SALE",
+      referenceType: "JOB_CART",
+      referenceId: cart.id,
+    },
+    orderBy: [{ productId: "asc" }, { createdAt: "asc" }],
+  });
+  for (const sale of sales) {
+    const branchId = cart.branchId ?? sale.branchId;
+    await createStockMovement({
+      tx,
+      salonId: cart.salonId,
+      ...(branchId ? { branchId } : {}),
+      productId: sale.productId,
+      type: "RETURNED",
+      quantity: sale.quantity,
+      referenceType: "JOB_CART_PRODUCT_REVERSAL",
+      referenceId: cart.id,
+      reason: `Reversed product sale for cancelled job cart ${cart.appointmentCode}`,
+      ...(createdById ? { createdById } : {}),
+    });
+  }
+  return sales.length;
+};
+
 export const cancelJobCart = async (
   actor: JobCartActor,
   id: string,
@@ -2288,6 +2851,7 @@ export const cancelJobCart = async (
         branchId: existing.branchId,
         createdById: actor.userId,
       });
+      await returnJobCartProducts(tx, existing, actor.userId);
       await reverseUsedPackageUsagesForInvoice(tx, {
         invoiceId: existing.invoice!.id,
         userId: actor.userId,

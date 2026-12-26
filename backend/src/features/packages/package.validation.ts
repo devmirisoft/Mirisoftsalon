@@ -47,6 +47,7 @@ const servicePackageShape = {
   description: z.string().trim().max(2000).nullable().optional(),
   specialPrice: z.coerce.number().finite().min(0),
   validityDays: z.coerce.number().int().positive().max(36500),
+  maxRedemptions: z.coerce.number().int().positive().max(10000).nullable().optional(),
   status: status.optional(),
   items: z.array(packageItemSchema).min(1).max(100).optional(),
   serviceIds: z.array(uuid).min(1).max(100).optional(),

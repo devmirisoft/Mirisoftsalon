@@ -26,6 +26,14 @@ export type GstInvoiceInput = {
   couponDiscountAmount: Prisma.Decimal;
   processingFeeAmount: Prisma.Decimal;
   items: GstInvoiceLineInput[];
+  /**
+   * Membership discount, which by policy applies to service lines only -- a
+   * product is sold at full price even to a member. Omit it and every
+   * discount spreads pro rata across all lines as before.
+   */
+  membershipDiscountAmount?: Prisma.Decimal;
+  /** Rounds the payable to the nearest rupee. Off unless asked for. */
+  roundTotal?: boolean;
 };
 
 export type GstLineSnapshot = {
@@ -47,6 +55,7 @@ export type GstInvoiceCalculation = {
   totalGstAmount: Prisma.Decimal;
   taxableAmount: Prisma.Decimal;
   totalAmount: Prisma.Decimal;
+  roundOffAmount: Prisma.Decimal;
   gstNumberSnapshot: string | null;
   gstLegalNameSnapshot: string | null;
   gstStateCodeSnapshot: string | null;
@@ -72,23 +81,66 @@ export const calculateInvoiceGst = (
   const subtotalAmount = money(
     grossLines.reduce((sum, value) => sum.plus(value), ZERO)
   );
-  const totalDiscount = Prisma.Decimal.min(
-    money(invoice.discountAmount.plus(invoice.couponDiscountAmount)),
-    subtotalAmount
+  const serviceSubtotal = money(
+    grossLines.reduce(
+      (sum, value, index) =>
+        isProductLine(invoice.items[index]?.itemType) ? sum : sum.plus(value),
+      ZERO
+    )
   );
+  // Membership money comes off services only; everything else spreads across
+  // every line. Each pool is capped by the base it is allowed to touch.
+  const membershipDiscount = Prisma.Decimal.min(
+    money(invoice.membershipDiscountAmount ?? ZERO),
+    serviceSubtotal
+  );
+  // discountAmount arrives already including the membership share, so take it
+  // back out. A membership share that services cannot absorb is dropped, never
+  // spilled onto products.
+  const requestedMembership = money(invoice.membershipDiscountAmount ?? ZERO);
+  const generalDiscount = Prisma.Decimal.min(
+    money(invoice.discountAmount.plus(invoice.couponDiscountAmount)).minus(
+      requestedMembership
+    ),
+    subtotalAmount.minus(membershipDiscount)
+  );
+  const totalDiscount = Prisma.Decimal.max(
+    generalDiscount,
+    ZERO
+  ).plus(membershipDiscount);
   const gstEnabled =
     settings.gstEnabled && invoice.invoiceType === "GST_INVOICE";
 
-  let allocatedDiscount = ZERO;
+  const lastServiceIndex = invoice.items.reduce(
+    (last, item, index) => (isProductLine(item.itemType) ? last : index),
+    -1
+  );
+  let allocatedGeneral = ZERO;
+  let allocatedMembership = ZERO;
   const lines = invoice.items.map((item, index) => {
     const gross = grossLines[index] ?? ZERO;
-    const discountShare =
+    // Last eligible line absorbs the rounding remainder so the shares always
+    // add back up to the pool exactly.
+    const generalShare =
       index === invoice.items.length - 1
-        ? money(totalDiscount.minus(allocatedDiscount))
+        ? money(Prisma.Decimal.max(generalDiscount, ZERO).minus(allocatedGeneral))
         : subtotalAmount.isZero()
           ? ZERO
-          : money(gross.mul(totalDiscount).div(subtotalAmount));
-    allocatedDiscount = allocatedDiscount.plus(discountShare);
+          : money(
+              gross
+                .mul(Prisma.Decimal.max(generalDiscount, ZERO))
+                .div(subtotalAmount)
+            );
+    allocatedGeneral = allocatedGeneral.plus(generalShare);
+    const membershipShare = isProductLine(item.itemType)
+      ? ZERO
+      : index === lastServiceIndex
+        ? money(membershipDiscount.minus(allocatedMembership))
+        : serviceSubtotal.isZero()
+          ? ZERO
+          : money(gross.mul(membershipDiscount).div(serviceSubtotal));
+    allocatedMembership = allocatedMembership.plus(membershipShare);
+    const discountShare = generalShare.plus(membershipShare);
     const taxableAmount = Prisma.Decimal.max(
       gross.minus(discountShare),
       ZERO
@@ -151,9 +203,13 @@ export const calculateInvoiceGst = (
   );
   const totalGstAmount = money(serviceGstAmount.plus(productGstAmount));
   const taxableAmount = money(serviceTaxableAmount.plus(productTaxableAmount));
-  const totalAmount = money(
+  const grossPayable = money(
     taxableAmount.plus(totalGstAmount).plus(invoice.processingFeeAmount)
   );
+  const totalAmount = invoice.roundTotal
+    ? grossPayable.toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP)
+    : grossPayable;
+  const roundOffAmount = money(totalAmount.minus(grossPayable));
 
   if (taxableAmount.isNegative() || totalGstAmount.isNegative() || totalAmount.isNegative()) {
     throw Object.assign(new Error("Invoice totals cannot be negative"), {
@@ -170,6 +226,7 @@ export const calculateInvoiceGst = (
     totalGstAmount,
     taxableAmount,
     totalAmount,
+    roundOffAmount,
     gstNumberSnapshot: gstEnabled ? settings.gstNumber : null,
     gstLegalNameSnapshot: gstEnabled ? settings.gstLegalName : null,
     gstStateCodeSnapshot: gstEnabled ? settings.gstStateCode : null,

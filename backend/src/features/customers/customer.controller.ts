@@ -203,7 +203,13 @@ export const createCustomer = async (req: Request, res: Response) => {
 
     let finalBranchId: string | undefined = branchId;
 
-    if (req.user?.role === "RECEPTIONIST" && req.user.branchId) {
+    // Branch managers are branch-scoped the same way receptionists are, so a
+    // customer they add lands on their own branch and nowhere else.
+    if (
+      (req.user?.role === "RECEPTIONIST" ||
+        req.user?.role === "BRANCH_MANAGER") &&
+      req.user.branchId
+    ) {
       if (branchId && branchId !== req.user.branchId) {
         return res.status(403).json({
           success: false,

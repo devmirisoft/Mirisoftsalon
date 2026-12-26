@@ -28,7 +28,13 @@ router.use(authenticate);
 
 router.post(
   "/",
-  requireRole("SUPER_ADMIN", "SALON_ADMIN", "RECEPTIONIST", "STAFF"),
+  requireRole(
+    "SUPER_ADMIN",
+    "SALON_ADMIN",
+    "BRANCH_MANAGER",
+    "RECEPTIONIST",
+    "STAFF"
+  ),
   createCustomer
 );
 

@@ -1,5 +1,18 @@
 import { prisma } from "../config/prisma.js";
 
+// truncateAll below wipes every table, so a run pointed at the wrong database
+// destroys real data. `npm test` loads .env.test, but running jest directly
+// falls back to .env -- the dev database. Refuse anything that is not a test DB.
+const databaseUrl = process.env.DATABASE_URL ?? "";
+if (!/_test(_db)?(\?|$)/.test(databaseUrl)) {
+  throw new Error(
+    `Refusing to run tests against a non-test database: ${databaseUrl.replace(
+      /:\/\/[^@]*@/,
+      "://***@"
+    )}\nUse "npm test", which loads .env.test.`
+  );
+}
+
 beforeAll(async () => {
   await prisma.$executeRawUnsafe(`
     ALTER TABLE "SalonAssistantConversation"

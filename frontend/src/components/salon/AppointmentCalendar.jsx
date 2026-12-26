@@ -45,6 +45,7 @@ const AppointmentCalendar = ({
   focusDate,
   staff = [],
   onSlotClick,
+  onRangeChange,
 }) => {
   const calendarRef = useRef(null);
   // FullCalendar's own toolbar cannot share a row with the card title, so the
@@ -61,6 +62,13 @@ const AppointmentCalendar = ({
     () => (selectedDate ? new Date(`${selectedDate}T00:00`) : new Date()),
     [selectedDate]
   );
+
+  // FullCalendar reports its own dates below; the staff board shows one day.
+  useEffect(() => {
+    if (!isStaffView) return;
+    const day = toISODate(boardDate);
+    onRangeChange?.(day, day);
+  }, [boardDate, isStaffView, onRangeChange]);
 
   const shiftDay = (days) => {
     const next = new Date(boardDate);
@@ -224,6 +232,10 @@ const AppointmentCalendar = ({
               setTitle(arg.view.title);
               setView(arg.view.type);
               if (arg.view.type !== "timeGridWeek") setExpandedWeekDate("");
+              // FullCalendar's end is exclusive; the API's "to" is inclusive.
+              const lastDay = new Date(arg.end);
+              lastDay.setDate(lastDay.getDate() - 1);
+              onRangeChange?.(toISODate(arg.start), toISODate(lastDay));
             }}
             views={{
               dayGridMonth: {

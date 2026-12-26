@@ -1,3 +1,4 @@
+import net from "node:net";
 import "dotenv/config";
 import { attachDatabasePool } from "@vercel/functions";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -21,6 +22,10 @@ const globalDatabase = globalThis as unknown as {
 // connections quickly keeps a whole run inside the server's connection limit;
 // src/tests/setup.ts also closes the pool when a suite ends.
 const isTest = process.env.NODE_ENV === "test";
+
+// Node gives each resolved address only 250ms to connect; a distant DB needs more
+// or every attempt fails with ETIMEDOUT.
+net.setDefaultAutoSelectFamilyAttemptTimeout(5_000);
 
 const pool =
   globalDatabase.pgPool ||

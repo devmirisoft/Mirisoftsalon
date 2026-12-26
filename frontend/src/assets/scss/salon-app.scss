@@ -26,6 +26,7 @@
 }
 
 .appointment-calendar {
+  container-type: inline-size;
   overflow-x: auto;
 }
 
@@ -2949,9 +2950,35 @@ body.dark-mode .vendors-page {
   background-color: #fff !important;
 }
 
+/* "+N more" shows a day's appointments as a 4x4 block; extra rows scroll. */
+.appointment-calendar .fc .fc-more-popover {
+  width: min(820px, 100cqw);
+  max-width: none;
+}
+
 .appointment-calendar .fc .fc-more-popover .fc-popover-body {
-  min-width: 220px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-height: 20rem;
   padding: 10px;
+  overflow-y: auto;
+}
+
+.appointment-calendar .fc .fc-more-popover .fc-more-popover-misc {
+  display: none;
+}
+
+.appointment-calendar .fc .fc-more-popover .fc-daygrid-event-harness,
+.appointment-calendar .fc .fc-more-popover .fc-daygrid-event {
+  min-width: 0;
+  margin: 0;
+}
+
+@container (max-width: 700px) {
+  .appointment-calendar .fc .fc-more-popover .fc-popover-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .appointment-calendar .fc .fc-more-popover .fc-daygrid-event-harness {
@@ -6118,6 +6145,13 @@ body.dark-mode .retail-remove {
   gap: 1rem;
   @media (min-width: 1200px) {
     grid-template-columns: repeat(var(--dash-cols, 4), minmax(0, 1fr));
+  }
+}
+.dash-stats .dash-card {
+  transition: border-color 0.15s;
+  &:hover,
+  &:focus-within {
+    border-color: #3b82f6;
   }
 }
 .dash-icon {

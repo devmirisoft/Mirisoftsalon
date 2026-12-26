@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Alert,
   FormGroup,
@@ -78,7 +79,13 @@ const SALARY_FIELDS = [
 const Management = () => {
   const { user } = useAuth();
   const isBranchLocked = BRANCH_LOCKED_ROLES.includes(user?.role);
-  const [tab, setTab] = useState(user?.role === "SUPER_ADMIN" ? "salons" : "branches");
+  // The dashboard's Staff and Branches tiles land here with ?tab=.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => {
+    const requested = searchParams.get("tab");
+    if (["branches", "staff"].includes(requested)) return requested;
+    return user?.role === "SUPER_ADMIN" ? "salons" : "branches";
+  });
   const [refs, setRefs] = useState({ salons: [], branches: [], staff: [] });
   const [userContext, setUserContext] = useState(null);
   const [accountModal, setAccountModal] = useState(null);

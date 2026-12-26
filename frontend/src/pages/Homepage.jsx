@@ -43,16 +43,20 @@ const salesRoles = ["SALON_ADMIN", "RECEPTIONIST"];
 const revenueRoles = ["SALON_ADMIN"];
 
 const statMeta = {
-  salons: { label: "Salons", icon: "building", color: "info", dateKey: "createdAt" },
-  appointments: { label: "Appointments", icon: "calender-date", color: "primary", dateKey: "createdAt" },
-  customers: { label: "Customers", icon: "users", color: "purple", dateKey: "createdAt" },
-  staff: { label: "Staff", icon: "user-add", color: "success", dateKey: "createdAt" },
-  branches: { label: "Branches", icon: "building", color: "info", dateKey: "createdAt" },
-  services: { label: "Services", icon: "scissor", color: "danger", dateKey: "createdAt" },
-  invoices: { label: "Invoices", icon: "file-docs", color: "orange", dateKey: "invoiceDate" },
-  payments: { label: "Payments", icon: "sign-inr", color: "teal", dateKey: "paidAt" },
-  support: { label: "Support Tickets", icon: "help", color: "warning", dateKey: "createdAt" },
+  salons: { label: "Salons", icon: "building", color: "info", dateKey: "createdAt", to: "/management" },
+  appointments: { label: "Appointments", icon: "calender-date", color: "primary", dateKey: "createdAt", to: "/appointments" },
+  customers: { label: "Customers", icon: "users", color: "purple", dateKey: "createdAt", to: "/customers" },
+  staff: { label: "Staff", icon: "user-add", color: "success", dateKey: "createdAt", to: "/management?tab=staff" },
+  branches: { label: "Branches", icon: "building", color: "info", dateKey: "createdAt", to: "/management?tab=branches" },
+  services: { label: "Services", icon: "scissor", color: "danger", dateKey: "createdAt", to: "/services" },
+  invoices: { label: "Invoices", icon: "file-docs", color: "orange", dateKey: "invoiceDate", to: "/billing" },
+  payments: { label: "Payments", icon: "sign-inr", color: "teal", dateKey: "paidAt", to: "/billing?tab=payments" },
+  support: { label: "Support Tickets", icon: "help", color: "warning", dateKey: "createdAt", to: "/support" },
 };
+
+// /management is closed to branch managers, so their staff tile opens the roster.
+const statLink = (key, role) =>
+  key === "staff" && role === "BRANCH_MANAGER" ? "/staff/shift-roster" : statMeta[key].to;
 
 const quickActions = [
   { label: "Book appointment", icon: "calender-date", to: "/appointments", roles: ["SALON_ADMIN", "RECEPTIONIST", "STAFF"] },
@@ -298,7 +302,9 @@ const Homepage = () => {
                       </div>
                       <div>
                         <div className="fs-3 fw-bold lh-1">{rows.length}</div>
-                        <div className="text-soft fs-13px">{meta.label}</div>
+                        <Link to={statLink(key, role)} className="stretched-link text-soft fs-13px">
+                          {meta.label}
+                        </Link>
                         <div className="fs-12px mt-1 text-nowrap">
                           {trend === null ? (
                             <span className="text-soft">— vs last week</span>

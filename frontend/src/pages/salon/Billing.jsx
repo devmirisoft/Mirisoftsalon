@@ -37,7 +37,6 @@ const TAX_OPTIONS = [
 const Billing = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState("invoices");
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
   const [appointments, setAppointments] = useState([]);
@@ -46,6 +45,10 @@ const Billing = () => {
   // A "View more" link from a job cart lands here with ?q=<customer>, so the
   // invoice list opens already narrowed to that customer.
   const [searchParams] = useSearchParams();
+  // The dashboard's Payments tile lands here with ?tab=payments.
+  const [tab, setTab] = useState(
+    searchParams.get("tab") === "payments" ? "payments" : "invoices"
+  );
   const [invoiceSearch, setInvoiceSearch] = useState(
     searchParams.get("q") || ""
   );

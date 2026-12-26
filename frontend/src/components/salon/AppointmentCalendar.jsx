@@ -36,6 +36,21 @@ const initials = (name) =>
     .map((part) => part[0].toUpperCase())
     .join("");
 
+// FullCalendar keeps the "+N more" popover inside the window, but the calendar
+// card clips whatever leaves its own edges, so pull it back inside the card.
+const keepPopoverInCard = (card) => {
+  const popover = card?.querySelector(".fc-more-popover");
+  if (!popover) return;
+  const gap = 8;
+  const box = card.getBoundingClientRect();
+  const pop = popover.getBoundingClientRect();
+  const left = Math.max(Math.min(pop.left, box.right - gap - pop.width), box.left + gap);
+  const bottom = Math.min(box.bottom, window.innerHeight) - gap;
+  const top = Math.max(Math.min(pop.top, bottom - pop.height), box.top + gap);
+  popover.style.left = `${popover.offsetLeft + left - pop.left}px`;
+  popover.style.top = `${popover.offsetTop + top - pop.top}px`;
+};
+
 const AppointmentCalendar = ({
   appointments,
   onAppointmentClick,
@@ -47,6 +62,7 @@ const AppointmentCalendar = ({
   onSlotClick,
 }) => {
   const calendarRef = useRef(null);
+  const cardRef = useRef(null);
   // FullCalendar's own toolbar cannot share a row with the card title, so the
   // bar below is ours and these mirror whatever the calendar currently shows.
   const [title, setTitle] = useState("");
@@ -102,6 +118,15 @@ const AppointmentCalendar = ({
       }
     `;
   }, [expandedWeekDate, view]);
+
+  // The popover mounts empty and grows as its cards render, so re-fit it on
+  // every content change rather than once after the click.
+  useEffect(() => {
+    const card = cardRef.current;
+    const observer = new MutationObserver(() => keepPopoverInCard(card));
+    observer.observe(card, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   // A date filter is useless if the calendar keeps showing the current month.
   useEffect(() => {
@@ -194,6 +219,7 @@ const AppointmentCalendar = ({
         </div>
       </div>
       <div
+        ref={cardRef}
         className="card-inner appointment-calendar"
         data-expanded-week-day={expandedWeekDate || undefined}
       >

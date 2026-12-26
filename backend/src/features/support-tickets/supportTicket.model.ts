@@ -241,7 +241,9 @@ export const SupportTicketModel = {
   ) => {
     return prisma.supportTicket.findFirst({
       where: {
-        ticketCode,
+        // New codes are all upper case but get typed by hand; old ones contain
+        // lower case, so the code as given has to match too.
+        ticketCode: { in: [ticketCode, ticketCode.toUpperCase()] },
         reporterEmail,
         source: "LOGIN_PAGE",
       },

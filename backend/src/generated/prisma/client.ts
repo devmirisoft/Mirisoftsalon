@@ -343,3 +343,8 @@ export type SalonAssistantMessage = Prisma.SalonAssistantMessageModel
  * 
  */
 export type SupportTicketStatusHistory = Prisma.SupportTicketStatusHistoryModel
+/**
+ * Model Counter
+ * Last display number handed out per salon and record type.
+ */
+export type Counter = Prisma.CounterModel

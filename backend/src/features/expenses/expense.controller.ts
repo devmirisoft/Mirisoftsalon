@@ -10,7 +10,7 @@ import {
 } from "../products/inventory-access.js";
 import { isBranchPinned } from "../../utils/branch-scope.js";
 import { ExpenseModel } from "./expense.model.js";
-import { buildBusinessCode } from "../../utils/business-id.js";
+import { nextCode } from "../../utils/business-id.js";
 
 const PAYMENT_METHODS = [
   "CASH",
@@ -134,7 +134,7 @@ export const createExpense = async (req: Request, res: Response) => {
     }
     const salon = await prisma.salon.findUnique({
       where: { id: salonId },
-      select: { name: true, timezone: true },
+      select: { id: true },
     });
     if (!salon) {
       return res.status(400).json({ success: false, message: "Invalid salon" });
@@ -149,12 +149,8 @@ export const createExpense = async (req: Request, res: Response) => {
     }
     const description = cleanText(req.body.description);
     const note = cleanText(req.body.note);
-    const data = await ExpenseModel.create({
-      expenseCode: buildBusinessCode({
-        salonName: salon.name,
-        type: "EXP",
-        timezone: salon.timezone,
-      }),
+    const data = await prisma.$transaction(async (tx) => ExpenseModel.create({
+      expenseCode: await nextCode(tx, salonId, "EXPENSE"),
       salon: { connect: { id: salonId } },
       title,
       amount,
@@ -171,7 +167,7 @@ export const createExpense = async (req: Request, res: Response) => {
       ...(req.user?.userId
         ? { createdBy: { connect: { id: req.user.userId } } }
         : {}),
-    });
+    }, tx));
     return res.status(201).json({ success: true, data });
   } catch (error) {
     return sendInventoryError(res, error);

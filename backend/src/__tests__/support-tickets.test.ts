@@ -104,7 +104,7 @@ describe("Support ticket API", () => {
       priority: "MEDIUM",
       category: "LOGIN_ISSUE",
     });
-    expect(publicCreate.body.data.ticketCode).toMatch(/^TKT/);
+    expect(publicCreate.body.data.ticketCode).toMatch(/^T-[2-9A-HJKMNP-Z]{6}$/);
 
     const missingReporterEmail = await request(app)
       .post("/api/support-tickets/public")

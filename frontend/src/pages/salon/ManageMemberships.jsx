@@ -175,7 +175,7 @@ const ManageMemberships = () => {
   const visibleHistory = history.filter(
     (item) =>
       (!search ||
-        `${item.customer?.name || ""} ${item.customer?.phone || ""}`
+        `${item.customer?.name || ""} ${item.customer?.phone || ""} ${item.customer?.customerCode || ""}`
           .toLowerCase()
           .includes(search)) &&
       (!filters.membership ||

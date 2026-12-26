@@ -11,7 +11,7 @@ import {
 } from "../products/inventory-access.js";
 import { RetailSaleModel } from "./retail-sale.model.js";
 import { createStockMovement } from "../stock/stockMovement.service.js";
-import { buildBusinessCode } from "../../utils/business-id.js";
+import { nextCode } from "../../utils/business-id.js";
 import { actorBranchWhere } from "../../utils/branch-scope.js";
 
 const PAYMENT_METHODS = ["CASH", "UPI", "GPAY", "PAYTM", "PHONEPE", "CARD", "BANK_TRANSFER", "CHEQUE", "OTHER"] as const;
@@ -65,7 +65,7 @@ export const createRetailSale = async (req: Request, res: Response) => {
     const saleId = await prisma.$transaction(async (tx) => {
       const salon = await tx.salon.findUnique({
         where: { id: salonId },
-        select: { name: true, timezone: true },
+        select: { id: true },
       });
       if (!salon) throw transactionError("Invalid salon");
       const products = await tx.product.findMany({
@@ -120,11 +120,7 @@ export const createRetailSale = async (req: Request, res: Response) => {
       const sale = await tx.retailSale.create({
         data: {
           id: saleId,
-          saleCode: buildBusinessCode({
-            salonName: salon.name,
-            type: "RET",
-            timezone: salon.timezone,
-          }),
+          saleCode: await nextCode(tx, salonId, "RETAIL_SALE"),
           salonId,
           ...(branchId ? { branchId } : {}),
           ...(req.body.customerId ? { customerId: req.body.customerId } : {}),

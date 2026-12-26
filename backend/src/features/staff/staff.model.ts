@@ -44,15 +44,6 @@ export const StaffModel = {
     });
   },
 
-  findByStaffCode: async (staffCode: string, salonId: string) => {
-    return prisma.staff.findFirst({
-      where: {
-        staffCode,
-        salonId,
-      },
-    });
-  },
-
   findBySalon: async (salonId: string, branchId?: string) => {
     return prisma.staff.findMany({
       where: {

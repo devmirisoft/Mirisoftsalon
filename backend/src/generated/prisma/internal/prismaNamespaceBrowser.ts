@@ -110,7 +110,8 @@ export const ModelName = {
   SupportTicketMessage: 'SupportTicketMessage',
   SalonAssistantConversation: 'SalonAssistantConversation',
   SalonAssistantMessage: 'SalonAssistantMessage',
-  SupportTicketStatusHistory: 'SupportTicketStatusHistory'
+  SupportTicketStatusHistory: 'SupportTicketStatusHistory',
+  Counter: 'Counter'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1393,6 +1394,15 @@ export const SupportTicketStatusHistoryScalarFieldEnum = {
 } as const
 
 export type SupportTicketStatusHistoryScalarFieldEnum = (typeof SupportTicketStatusHistoryScalarFieldEnum)[keyof typeof SupportTicketStatusHistoryScalarFieldEnum]
+
+
+export const CounterScalarFieldEnum = {
+  key: 'key',
+  financialYear: 'financialYear',
+  lastNumber: 'lastNumber'
+} as const
+
+export type CounterScalarFieldEnum = (typeof CounterScalarFieldEnum)[keyof typeof CounterScalarFieldEnum]
 
 
 export const SortOrder = {

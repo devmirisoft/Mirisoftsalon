@@ -334,6 +334,36 @@ describe("Public online booking", () => {
     expect(await prisma.appointment.count()).toBe(1);
   });
 
+  it("numbers simultaneous bookings for different slots without losing any", async () => {
+    const f = await fixture();
+    const date = futureDate();
+    const responses = await Promise.all(
+      ["10:00", "11:00", "12:00", "13:00", "14:00"].map((time, index) =>
+        request(app)
+          .post(`/api/public-booking/${f.setting.slug}/appointments`)
+          .send({
+            branchId: f.branch.id,
+            customerName: `Guest ${index}`,
+            customerPhone: `987654300${index}`,
+            serviceIds: [f.activeService.id],
+            staffId: f.staff.id,
+            startTime: salonLocalDateTimeToUtc(
+              date,
+              time,
+              f.salon.timezone
+            ).toISOString(),
+          })
+      )
+    );
+
+    expect(responses.map((response) => response.status)).toEqual(
+      Array(5).fill(201)
+    );
+    expect(
+      responses.map((response) => response.body.data.appointmentCode).sort()
+    ).toEqual(["A-1001", "A-1002", "A-1003", "A-1004", "A-1005"]);
+  });
+
   it("rejects unavailable slots, inactive services and inactive staff", async () => {
     const f = await fixture();
     const date = futureDate();

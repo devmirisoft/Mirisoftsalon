@@ -8,7 +8,7 @@ const auth = (token: string) => ({
 });
 
 describe("Staff code generation", () => {
-  it("uses salon initials, joining month, ISO weekday, and phone suffix", async () => {
+  it("numbers staff from S-101, even with the same phone suffix and joining day", async () => {
     const stamp = Date.now();
     const superAdmin = await prisma.user.create({
       data: {
@@ -51,15 +51,15 @@ describe("Staff code generation", () => {
       });
 
     expect(staff.status).toBe(201);
-    expect(staff.body.data.staffCode).toBe("SS-06-3-809");
+    expect(staff.body.data.staffCode).toBe("S-101");
     expect(staff.body.data.joiningDate).toBe("2026-06-03T10:00:00.000Z");
 
-    const duplicate = await request(app)
+    const second = await request(app)
       .post("/api/staff")
       .set(auth(token))
       .send({
-        name: "Duplicate Code Staff",
-        email: `duplicate-staff-${stamp}@example.com`,
+        name: "Second Staff",
+        email: `second-staff-${stamp}@example.com`,
         phone: "9000000809",
         jobRole: "Stylist",
         workingFrom: "10:00",
@@ -72,7 +72,7 @@ describe("Staff code generation", () => {
         salonId: salon.body.data.id,
       });
 
-    expect(duplicate.status).toBe(409);
-    expect(duplicate.body.message).toBe("Staff code already exists");
+    expect(second.status).toBe(201);
+    expect(second.body.data.staffCode).toBe("S-102");
   });
 });

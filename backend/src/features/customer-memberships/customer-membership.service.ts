@@ -673,6 +673,14 @@ export const listCustomerMembershipHistory = async (
                   phone: { contains: filters.search, mode: "insensitive" },
                 },
               },
+              {
+                customer: {
+                  customerCode: {
+                    contains: filters.search,
+                    mode: "insensitive",
+                  },
+                },
+              },
             ],
           }
         : {}),

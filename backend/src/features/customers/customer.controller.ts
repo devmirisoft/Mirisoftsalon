@@ -1,6 +1,7 @@
 import { type Request, type Response } from "express";
 import { CustomerModel } from "./customer.model.js";
 import { BranchModel } from "../branches/branch.model.js";
+import { nextCode } from "../../utils/business-id.js";
 import { isUuid } from "../../middlewares/uuid.middleware.js";
 import { prisma } from "../../config/prisma.js";
 import { createAuditLog, requestAuditContext } from "../audit-logs/audit-log.service.js";
@@ -25,30 +26,6 @@ type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
 
 const isValidCustomerStatus = (status: string): status is CustomerStatus => {
   return CUSTOMER_STATUSES.includes(status as CustomerStatus);
-};
-
-const generateCustomerCode = () => {
-  return `ABM${Math.floor(100000 + Math.random() * 900000)}`;
-};
-
-const generateUniqueCustomerCode = async (salonId: string) => {
-  let customerCode = generateCustomerCode();
-
-  let existingCode = await CustomerModel.findByCustomerCodeAndSalon(
-    customerCode,
-    salonId
-  );
-
-  while (existingCode) {
-    customerCode = generateCustomerCode();
-
-    existingCode = await CustomerModel.findByCustomerCodeAndSalon(
-      customerCode,
-      salonId
-    );
-  }
-
-  return customerCode;
 };
 
 const getFinalSalonId = (req: Request, bodySalonId?: string) => {
@@ -239,10 +216,10 @@ export const createCustomer = async (req: Request, res: Response) => {
       }
     }
 
-    const customerCode = await generateUniqueCustomerCode(finalSalonId);
-
-    const customerData: Parameters<typeof CustomerModel.create>[0] = {
-      customerCode,
+    const customerData: Omit<
+      Parameters<typeof CustomerModel.create>[0],
+      "customerCode"
+    > = {
       name,
       phone,
       salonId: finalSalonId,
@@ -257,7 +234,15 @@ export const createCustomer = async (req: Request, res: Response) => {
       ...(finalBranchId ? { branchId: finalBranchId } : {}),
     };
 
-    const customer = await CustomerModel.create(customerData);
+    const customer = await prisma.$transaction(async (tx) =>
+      CustomerModel.create(
+        {
+          ...customerData,
+          customerCode: await nextCode(tx, customerData.salonId, "CUSTOMER"),
+        },
+        tx
+      )
+    );
 
     return res.status(201).json({
       success: true,

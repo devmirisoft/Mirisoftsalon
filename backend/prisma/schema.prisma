@@ -2665,3 +2665,15 @@ enum SupportTicketSource {
   LOGIN_PAGE
   DASHBOARD
 }
+
+/// Last display number handed out per salon and record type.
+model Counter {
+  /// "<salonId>:INVOICE", "<salonId>:STAFF", ...
+  key           String
+  /// "26-27" for series that restart every 1 April, "" for those that never do.
+  financialYear String @default("") @map("financial_year")
+  lastNumber    Int    @map("last_number")
+
+  @@id([key, financialYear])
+  @@map("counters")
+}

@@ -2,7 +2,10 @@ import { Router } from "express";
 
 import { authenticate } from "../../middlewares/auth.middleware.js";
 import { requireRole } from "../../middlewares/rbac.middleware.js";
-import { publicSupportRateLimiter } from "../../middlewares/rate-limit.middleware.js";
+import {
+  publicSupportLookupRateLimiter,
+  publicSupportRateLimiter,
+} from "../../middlewares/rate-limit.middleware.js";
 import {
   addTicketMessage,
   assignTicket,
@@ -27,7 +30,11 @@ const ticketUserRoles = [
 ] as const;
 
 router.post("/public", publicSupportRateLimiter, createPublicTicket);
-router.get("/public/:ticketCode", getPublicTicketByCode);
+router.get(
+  "/public/:ticketCode",
+  publicSupportLookupRateLimiter,
+  getPublicTicketByCode
+);
 
 router.post(
   "/",

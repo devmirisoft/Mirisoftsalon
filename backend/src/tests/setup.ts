@@ -22,6 +22,7 @@ beforeAll(async () => {
 
 const TRUNCATE_SQL = `
     TRUNCATE TABLE
+      "counters",
       "AuditLog",
       "SupportTicketStatusHistory",
       "SupportTicketMessage",

@@ -328,12 +328,12 @@ const Appointments = () => {
 
   const availableStaff = refs.staff.length ? refs.staff : seenStaff;
 
-  // Name/phone search runs over the loaded set, so it costs no round trip.
+  // Name/phone/ID search runs over the loaded set, so it costs no round trip.
   const visible = useMemo(() => {
     const term = filters.q.trim().toLowerCase();
     if (!term) return appointments;
     return appointments.filter((appointment) =>
-      `${appointment.customer?.name || ""} ${appointment.customer?.phone || ""}`
+      `${appointment.customer?.name || ""} ${appointment.customer?.phone || ""} ${appointment.appointmentCode || ""}`
         .toLowerCase()
         .includes(term)
     );
@@ -573,7 +573,7 @@ const Appointments = () => {
                 </div>
                 <Input
                   value={filters.q}
-                  placeholder="Search by customer name or phone"
+                  placeholder="Search by customer name, phone or appointment ID"
                   onChange={(event) =>
                     setFilters((current) => ({ ...current, q: event.target.value }))
                   }

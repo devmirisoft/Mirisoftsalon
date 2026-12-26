@@ -14,7 +14,7 @@ import {
 } from "../audit-logs/audit-log.service.js";
 import { prisma } from "../../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
-import { buildBusinessCode } from "../../utils/business-id.js";
+import { nextCode } from "../../utils/business-id.js";
 import { paginationMeta, parsePagination } from "../../utils/pagination.js";
 import { reverseAppointmentConsumables } from "../stock/appointmentConsumableReversal.service.js";
 import { reverseUsedPackageUsagesForAppointment } from "../packages/package.service.js";
@@ -58,9 +58,6 @@ const getAppointmentIdParam = (req: Request) => {
     const { id } = req.params;
     return typeof id === "string" ? id : null;
 };
-
-const generateAppointmentCode = (salonName: string, timezone?: string | null) =>
-    buildBusinessCode({ salonName, type: "APT", timezone });
 
 const durationToMinutes = (
     durationValue?: number | null,
@@ -445,7 +442,7 @@ export const createAppointment = async (req: Request, res: Response) => {
             branchId: finalBranchId ?? null,
           });
           const created = await AppointmentModel.create({
-            appointmentCode: generateAppointmentCode(salon.name, salon.timezone),
+            appointmentCode: await nextCode(tx, finalSalonId, "APPOINTMENT"),
             salonId: finalSalonId,
             ...(finalBranchId ? { branchId: finalBranchId } : {}),
             customerId,

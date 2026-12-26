@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type InventoryLocation } from "../../generated/prisma/client.js";
-import { buildBusinessCode } from "../../utils/business-id.js";
+import { nextCode } from "../../utils/business-id.js";
 import { transactionError } from "../products/inventory-access.js";
 import { createStockMovement } from "../stock/stockMovement.service.js";
 
@@ -42,7 +42,7 @@ export const createReceivedProductPurchase = async (
 
   const salon = await input.tx.salon.findUnique({
     where: { id: input.salonId },
-    select: { name: true, timezone: true },
+    select: { id: true },
   });
   if (!salon) {
     throw transactionError("Invalid salon");
@@ -149,11 +149,7 @@ export const createReceivedProductPurchase = async (
   const purchase = await input.tx.productPurchase.create({
     data: {
       id: purchaseId,
-      purchaseCode: buildBusinessCode({
-        salonName: salon.name,
-        type: "PUR",
-        timezone: salon.timezone,
-      }),
+      purchaseCode: await nextCode(input.tx, input.salonId, "PURCHASE"),
       salonId: input.salonId,
       branchId: input.branchId ?? null,
       vendorId: input.vendorId ?? null,

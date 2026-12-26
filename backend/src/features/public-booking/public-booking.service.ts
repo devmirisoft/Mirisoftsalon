@@ -1,11 +1,10 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "../../config/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import {
   getSalonLocalParts,
   parseSalonDateRange,
 } from "../../utils/timezone.js";
-import { buildBusinessCode } from "../../utils/business-id.js";
+import { nextCode } from "../../utils/business-id.js";
 import { createAuditLog } from "../audit-logs/audit-log.service.js";
 import {
   calculateAvailableSlots,
@@ -349,6 +348,33 @@ const sameServiceIds = (
   return left.length === right.length && left.every((id, index) => id === right[index]);
 };
 
+// Bookings run Serializable and share the salon's counter row, so two that
+// overlap always conflict even for different slots. The loser is rolled back
+// whole and simply runs again.
+const retryOnConflict = async <T>(run: () => Promise<T>, attempts = 8) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await run();
+    } catch (error) {
+      // Prisma reports the same conflict as P2010 when a raw query hits it.
+      const conflict =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === "P2034" ||
+          (error.code === "P2010" && error.message.includes("40001")));
+      if (!conflict) throw error;
+      if (attempt >= attempts) {
+        throw new PublicBookingError(
+          409,
+          "The slot changed while booking. Please choose it again."
+        );
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.random() * 50 * attempt)
+      );
+    }
+  }
+};
+
 export const createPublicAppointment = async (
   slug: string,
   input: PublicAppointmentInput,
@@ -356,7 +382,7 @@ export const createPublicAppointment = async (
 ) => {
   const normalizedPhone = normalizePhone(input.customerPhone);
 
-  return prisma.$transaction(
+  return retryOnConflict(() => prisma.$transaction(
     async (tx) => {
       const setting = await getEnabledSetting(slug, tx);
       if (setting.requireCustomerOtp) {
@@ -389,7 +415,7 @@ export const createPublicAppointment = async (
       if (!customer) {
         customer = await tx.customer.create({
           data: {
-            customerCode: `CUS-${Date.now()}-${randomUUID().slice(0, 8)}`,
+            customerCode: await nextCode(tx, setting.salonId, "CUSTOMER"),
             name: input.customerName,
             phone: normalizedPhone,
             ...(input.customerEmail ? { email: input.customerEmail } : {}),
@@ -453,11 +479,7 @@ export const createPublicAppointment = async (
         (total, service) => total + Number(service.price),
         0
       );
-      const appointmentCode = buildBusinessCode({
-        salonName: setting.salon.name,
-        type: "APT",
-        timezone: setting.salon.timezone,
-      });
+      const appointmentCode = await nextCode(tx, setting.salonId, "APPOINTMENT");
       const appointment = await tx.appointment.create({
         data: {
           appointmentCode,
@@ -516,5 +538,5 @@ export const createPublicAppointment = async (
       return { appointment, duplicate: false };
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
-  );
+  ));
 };

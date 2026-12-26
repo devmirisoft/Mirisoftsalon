@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { type Request, type Response } from "express";
 import { pinnedBranchId } from "../../utils/branch-scope.js";
 
@@ -17,6 +16,8 @@ import {
   requestAuditContext,
 } from "../audit-logs/audit-log.service.js";
 import { prisma } from "../../config/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
+import { randomTicketCode } from "../../utils/business-id.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -49,8 +50,23 @@ const getTicketId = (req: Request) => {
   return typeof id === "string" && id ? id : null;
 };
 
-const generateTicketCode = () =>
-  `TKT${Date.now()}${randomUUID().replaceAll("-", "").slice(0, 8)}`;
+// ticketCode is the only value here that can collide. The failed insert has
+// already aborted its transaction, so the whole save runs again.
+const saveWithTicketCode = async <T>(
+  save: (tx: Prisma.TransactionClient, ticketCode: string) => Promise<T>,
+  attempts = 5
+) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await prisma.$transaction((tx) => save(tx, randomTicketCode()));
+    } catch (error) {
+      const taken =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002";
+      if (!taken || attempt >= attempts) throw error;
+    }
+  }
+};
 
 const hideInternalNotes = <
   T extends { messages: { isInternalNote: boolean }[] },
@@ -132,9 +148,9 @@ export const createPublicTicket = async (req: Request, res: Response) => {
     const browserInfo = getString(req.body.browserInfo);
     const errorMessage = getString(req.body.errorMessage);
 
-    const ticket = await prisma.$transaction(async (tx) => {
+    const ticket = await saveWithTicketCode(async (tx, ticketCode) => {
       const created = await SupportTicketModel.createPublicTicket({
-      ticketCode: generateTicketCode(),
+      ticketCode,
       reporterEmail,
       title,
       description,
@@ -274,9 +290,9 @@ export const createTicket = async (req: Request, res: Response) => {
     const browserInfo = getString(req.body.browserInfo);
     const errorMessage = getString(req.body.errorMessage);
 
-    const ticket = await prisma.$transaction(async (tx) => {
+    const ticket = await saveWithTicketCode(async (tx, ticketCode) => {
       const created = await SupportTicketModel.createDashboardTicket({
-      ticketCode: generateTicketCode(),
+      ticketCode,
       reporterId: userId,
       reporterEmail,
       reporterName: reporter.name,

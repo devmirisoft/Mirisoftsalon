@@ -39,6 +39,16 @@ export const publicSupportRateLimiter = rateLimit({
   handler,
 });
 
+// Ticket codes are short enough to guess at, so lookups are limited too.
+export const publicSupportLookupRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: skipDuringNormalTests,
+  handler,
+});
+
 export const publicBookingRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 120,

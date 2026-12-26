@@ -1,4 +1,5 @@
 import { prisma } from "../../config/prisma.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 
 const include = {
   salon: { select: { id: true, name: true } },
@@ -16,8 +17,10 @@ export const ExpenseModel = {
       orderBy: { expenseDate: "desc" },
     }),
   find: (where: object) => prisma.expense.findFirst({ where, include }),
-  create: (data: Parameters<typeof prisma.expense.create>[0]["data"]) =>
-    prisma.expense.create({ data, include }),
+  create: (
+    data: Parameters<typeof prisma.expense.create>[0]["data"],
+    tx: Prisma.TransactionClient
+  ) => tx.expense.create({ data, include }),
   update: (
     id: string,
     data: Parameters<typeof prisma.expense.update>[0]["data"]

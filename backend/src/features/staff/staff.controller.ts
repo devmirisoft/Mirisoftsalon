@@ -17,6 +17,7 @@ import { BranchModel } from "../branches/branch.model.js";
 import { SalonModel } from "../salons/salon.model.js";
 import { UserModel } from "../users/user.model.js";
 import { staffLoginError } from "../users/staff-login.service.js";
+import { nextCode } from "../../utils/business-id.js";
 import { hashPass } from "../../utils/password.js";
 import { sendWelcomeEmail } from "../../utils/mailer.js";
 import {
@@ -25,42 +26,6 @@ import {
   resolveBranchScope,
   resolveWritableBranchId,
 } from "../../utils/branch-scope.js";
-
-const getSalonInitials = (salonName: string) => {
-  const words = salonName
-    .trim()
-    .split(/\s+/)
-    .map((word) => word.replace(/[^a-zA-Z0-9]/g, ""))
-    .filter(Boolean);
-
-  if (words.length === 0) {
-    return "SL";
-  }
-
-  if (words.length === 1) {
-    return words[0]!.slice(0, 2).toUpperCase();
-  }
-
-  return words.map((word) => word[0]).join("").toUpperCase();
-};
-
-const getIsoWeekday = (date: Date) => {
-  const utcDay = date.getUTCDay();
-  return utcDay === 0 ? 7 : utcDay;
-};
-
-const generateStaffCode = (
-  salonName: string,
-  joiningDate: Date,
-  phone: string
-) => {
-  const phoneDigits = phone.replace(/\D/g, "");
-  const month = String(joiningDate.getUTCMonth() + 1).padStart(2, "0");
-  const weekday = getIsoWeekday(joiningDate);
-  const phoneSuffix = phoneDigits.slice(-3);
-
-  return `${getSalonInitials(salonName)}-${month}-${weekday}-${phoneSuffix}`;
-};
 
 const getStaffIdParam = (req: Request) => {
   const { id } = req.params;
@@ -168,24 +133,6 @@ export const createStaff = async (req: Request, res: Response) => {
       });
     }
 
-    const staffCode = generateStaffCode(
-      salon.name,
-      finalJoiningDate,
-      String(phone)
-    );
-
-    const existingStaffCode = await StaffModel.findByStaffCode(
-      staffCode,
-      staffSalonId
-    );
-
-    if (existingStaffCode) {
-      return res.status(409).json({
-        success: false,
-        message: "Staff code already exists",
-      });
-    }
-
     const branchResolution = resolveWritableBranchId(req, branchId);
 
     if (!branchResolution.ok) {
@@ -236,7 +183,7 @@ export const createStaff = async (req: Request, res: Response) => {
     const staff = await prisma.$transaction(async (tx) => {
       const created = await StaffModel.create(
         {
-          staffCode,
+          staffCode: await nextCode(tx, staffSalonId, "STAFF"),
           name,
           email,
           phone: String(phone),

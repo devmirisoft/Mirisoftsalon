@@ -35,8 +35,8 @@ export const CustomerModel = {
     status?: CustomerStatus;
     salonId: string;
     branchId?: string;
-  }) => {
-    return prisma.customer.create({
+  }, tx: Prisma.TransactionClient) => {
+    return tx.customer.create({
       data,
       include: {
         salon: {
@@ -175,18 +175,6 @@ export const CustomerModel = {
     return prisma.customer.findFirst({
       where: {
         phone,
-        salonId,
-      },
-    });
-  },
-
-  findByCustomerCodeAndSalon: async (
-    customerCode: string,
-    salonId: string
-  ) => {
-    return prisma.customer.findFirst({
-      where: {
-        customerCode,
         salonId,
       },
     });

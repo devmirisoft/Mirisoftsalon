@@ -1,10 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "../../config/prisma.js";
 import { Prisma, type PaymentMethod } from "../../generated/prisma/client.js";
-import {
-  nextJobCartCode,
-  nextInvoiceCode,
-} from "../../utils/business-id.js";
+import { nextCode, nextInvoiceCode } from "../../utils/business-id.js";
 import { AppointmentModel } from "../appointments/appointment.model.js";
 import { createAuditLog } from "../audit-logs/audit-log.service.js";
 import { issueInvoice } from "../coupons/coupon.service.js";
@@ -475,7 +471,7 @@ const resolveCustomer = async (
   }
   return tx.customer.create({
     data: {
-      customerCode: `CUS-${Date.now()}-${randomUUID().slice(0, 8)}`,
+      customerCode: await nextCode(tx, input.salonId, "CUSTOMER"),
       name: input.customerName,
       phone,
       salonId: input.salonId,
@@ -1685,10 +1681,9 @@ export const createJobCart = async (
       customerName: input.customerName,
       phone: input.phone,
     });
-    const codeDate = new Date();
     const appointment = await AppointmentModel.create(
       {
-        appointmentCode: await nextJobCartCode(tx, salon, branch),
+        appointmentCode: await nextCode(tx, salonId, "JOB_CART"),
         salonId,
         branchId,
         customerId: customer.id,
@@ -1758,11 +1753,7 @@ export const createJobCart = async (
     const total = calculation.totalAmount;
     const invoice = await InvoiceModel.create(
       {
-        invoiceCode: await nextInvoiceCode(
-          tx,
-          { id: salonId, name: salon.name, timezone: salon.timezone },
-          codeDate
-        ),
+        invoiceCode: await nextInvoiceCode(tx, salon, new Date()),
         salonId,
         branchId,
         customerId: customer.id,

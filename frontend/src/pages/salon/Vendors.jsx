@@ -2,9 +2,10 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useMatch, useNavigate } from "react-router-dom";
-import { Alert, Input } from "reactstrap";
+import { Input } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import ServerPagination from "@/components/salon/ServerPagination";
@@ -107,7 +108,7 @@ const Vendors = () => {
       actionLabel={canManage ? "Add Vendor" : undefined}
       onAction={() => navigate("/admin/vendors/new")}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       <div className="vd-stats">
         <StatCard

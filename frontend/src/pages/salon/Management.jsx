@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   FormGroup,
   Input,
   Label,
@@ -12,6 +11,7 @@ import {
   TabPane,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ResourcePanel from "@/components/salon/ResourcePanel";
 import SchemaModal from "@/components/salon/SchemaModal";
@@ -463,8 +463,8 @@ const Management = () => {
           />
         </TabPane>
         <TabPane tabId="settings">
-          {gstError && <Alert color="danger">{gstError}</Alert>}
-          {gstMessage && <Alert color="success">{gstMessage}</Alert>}
+          <ToastMessage message={gstError} clear={setGstError} />
+          <ToastMessage message={gstMessage} clear={setGstMessage} type="success" />
           <div className="card card-bordered">
             <div className="card-inner">
               <h5 className="title">GST configuration</h5>
@@ -591,7 +591,7 @@ const Management = () => {
           </div>
         </TabPane>
         <TabPane tabId="accounts">
-          {accountError && <Alert color="danger">{accountError}</Alert>}
+          <ToastMessage message={accountError} clear={setAccountError} />
           <div className="card card-bordered">
             <div className="card-inner">
               <h5 className="title">Create role accounts</h5>

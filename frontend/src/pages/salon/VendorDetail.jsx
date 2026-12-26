@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Alert, Col, Row } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import StatusBadge from "@/components/salon/StatusBadge";
@@ -118,7 +119,7 @@ const VendorDetail = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <Row className="g-3 mb-4">
         <Col xs="6" lg="3"><KpiCard label="Total Purchased" value={formatMoney(vendor.totalPurchased)} /></Col>
         <Col xs="6" lg="3"><KpiCard label="Total Paid" value={formatMoney(vendor.totalPaid)} /></Col>

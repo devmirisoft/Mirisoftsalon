@@ -1,9 +1,10 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useMatch, useNavigate } from "react-router-dom";
-import { Alert, Col, Input, Row } from "reactstrap";
+import { Col, Input, Row } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ServerPagination from "@/components/salon/ServerPagination";
 import {
@@ -117,7 +118,7 @@ const Products = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       <Row className="g-3 mb-4">
         <Col xs="6" lg="3">

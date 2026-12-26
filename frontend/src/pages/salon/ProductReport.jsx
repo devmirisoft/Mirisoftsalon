@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Input } from "reactstrap";
+import { Input } from "reactstrap";
 import { Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { StockBadge, formatQty } from "@/components/salon/ProductForms";
 import { salonApi } from "@/services/salonApi";
@@ -30,7 +31,7 @@ const ProductReport = () => {
 
   return (
     <PageShell title="Product report" description="Every product with its price, units sold and how often it was sold.">
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         loading={loading}
         rows={rows}

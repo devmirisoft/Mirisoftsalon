@@ -12,6 +12,7 @@ import {
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import {
   AddStockModal,
@@ -155,7 +156,7 @@ const ProductDetail = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       <Row className="g-3 mb-4">
         <Col xs="6" lg="3"><KpiCard label="Stock (all locations)" value={`${formatQty(product.currentStock)}`} /></Col>

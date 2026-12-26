@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
   Col,
   Form,
   FormGroup,
@@ -12,6 +11,7 @@ import {
   Table,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { salonApi } from "@/services/salonApi";
@@ -251,7 +251,7 @@ const ManageMemberships = () => {
       title="Manage Memberships"
       description="Sell or renew a membership plan for a customer, and review their membership history."
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered mb-4">
         <div className="card-inner">
           <FormGroup>

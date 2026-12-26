@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  Alert,
   Nav,
   NavItem,
   NavLink,
@@ -10,6 +9,7 @@ import {
   TabPane,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import DataGrid from "@/components/salon/DataGrid";
 import DetailsModal from "@/components/salon/DetailsModal";
@@ -318,7 +318,7 @@ const Billing = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <Nav tabs className="mt-n2 mb-4">
         <NavItem>
           <NavLink

@@ -17,6 +17,7 @@ import {
   Spinner,
   UncontrolledDropdown,
 } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import { Button, Icon } from "@/components/Component";
 import Head from "@/layout/head/Head";
 import Content from "@/layout/content/Content";
@@ -1013,7 +1014,7 @@ const JobCartDetails = () => {
               </div>
             </div>
 
-            {error && <Alert color="danger">{error}</Alert>}
+            <ToastMessage message={error} clear={setError} />
             {queuedNotice && (
               <Alert
                 color="info"

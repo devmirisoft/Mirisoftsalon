@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Input, Spinner } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import { Icon, RSelect } from "@/components/Component";
 import Head from "@/layout/head/Head";
 import Content from "@/layout/content/Content";
@@ -255,7 +256,7 @@ const RetailProducts = () => {
             submit();
           }}
         />
-        {message && <Alert color="success">{message}</Alert>}
+        <ToastMessage message={message} clear={setMessage} type="success" />
 
         <form className="retail-board" onSubmit={submit}>
           <div className="retail-main">

@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Col,
   Form,
   FormGroup,
@@ -15,6 +14,7 @@ import {
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { useAuth } from "@/auth/AuthContext";
 import { salonApi } from "@/services/salonApi";
@@ -203,7 +203,7 @@ const Expenses = () => {
         </>
       )}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       <Row className="g-4 mb-4">
         <Col md="4">

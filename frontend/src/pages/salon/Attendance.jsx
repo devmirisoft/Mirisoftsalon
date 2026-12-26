@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Input, Label, Table } from "reactstrap";
+import { Button, Input, Label, Table } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { useAuth } from "@/auth/AuthContext";
 import { salonApi } from "@/services/salonApi";
@@ -34,7 +35,7 @@ const Attendance = () => {
     } catch (e) { setError(e.message); }
   };
   return <PageShell title="Attendance" description="Daily attendance, check-ins, late status, and branch-scoped records.">
-    {error && <Alert color="danger">{error}</Alert>}
+    <ToastMessage message={error} clear={setError} />
     <div className="card card-bordered mb-4"><div className="card-inner d-flex flex-wrap gap-3 align-items-end">
       <div><Label>Date</Label><Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
       {!selfOnly && <div><Label>Staff</Label><Input type="select" value={form.staffId} onChange={(e) => setForm({ ...form, staffId: e.target.value })}><option value="">Select staff</option>{staff.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Input></div>}

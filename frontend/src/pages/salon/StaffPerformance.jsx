@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Input, Label, Table } from "reactstrap";
+import { Input, Label, Table } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ReportExportButtons from "@/components/salon/ReportExportButtons";
 import { salonApi } from "@/services/salonApi";
@@ -30,7 +31,7 @@ const StaffPerformance = () => {
         <ReportExportButtons reportType="staff-performance" filters={filter} />
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="d-flex gap-3 mb-4">
         <div>
           <Label>Month</Label>

@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import DatePicker from "react-datepicker";
 import {
-  Alert,
   Input,
   Modal,
   ModalBody,
@@ -12,6 +11,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import AppointmentBookingModal from "@/components/salon/AppointmentBookingModal";
 import AppointmentCalendar from "@/components/salon/AppointmentCalendar";
@@ -482,7 +482,7 @@ const Appointments = () => {
       onAction={() => openAction("create")}
       tools={<ReportExportButtons reportType="appointments" filters={query} />}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="card card-bordered appt-filter-card">
         <div className="card-inner">
           <div className="filter-bar">

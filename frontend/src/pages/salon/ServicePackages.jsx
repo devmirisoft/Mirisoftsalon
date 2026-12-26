@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
-import { Alert, ButtonGroup, Input } from "reactstrap";
+import { ButtonGroup, Input } from "reactstrap";
 import ResourcePanel from "@/components/salon/ResourcePanel";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import StatusBadge from "@/components/salon/StatusBadge";
 import { Button } from "@/components/Component";
@@ -136,7 +137,7 @@ const ServicePackages = () => {
       title="Packages"
       description="Bundle existing services at a special prepaid price."
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <ButtonGroup>
           <Button

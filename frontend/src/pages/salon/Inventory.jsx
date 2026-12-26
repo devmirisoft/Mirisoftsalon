@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Alert, Col, Form, FormGroup, Input, Label, Row, Spinner } from "reactstrap";
+import { Col, Form, FormGroup, Input, Label, Row, Spinner } from "reactstrap";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import {
   ArcElement,
@@ -17,6 +17,7 @@ import {
 } from "chart.js";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ReportExportButtons from "@/components/salon/ReportExportButtons";
 import ServerPagination from "@/components/salon/ServerPagination";
@@ -294,7 +295,7 @@ const Inventory = () => {
         </>
       )}
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       {loading ? (
         <div className="d-flex justify-content-center py-5 text-primary"><LoaderOne label="Loading inventory" /></div>
@@ -468,7 +469,7 @@ const StockActivity = ({ products, toolbar }) => {
 
   return (
     <>
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <DataGrid
         loading={loading}
         rows={rows}
@@ -570,8 +571,8 @@ const ReceiveStock = ({ products, vendors, onReceived }) => {
 
   return (
     <>
-      {error && <Alert color="danger">{error}</Alert>}
-      {message && <Alert color="success">{message}</Alert>}
+      <ToastMessage message={error} clear={setError} />
+      <ToastMessage message={message} clear={setMessage} type="success" />
       <div className="card card-bordered mb-4">
         <div className="card-inner">
           <Form onSubmit={submit}>
@@ -700,8 +701,8 @@ const AdjustStock = ({ products, onAdjusted }) => {
   return (
     <div className="card card-bordered" style={{ maxWidth: 720 }}>
       <div className="card-inner">
-        {error && <Alert color="danger">{error}</Alert>}
-        {message && <Alert color="success">{message}</Alert>}
+        <ToastMessage message={error} clear={setError} />
+        <ToastMessage message={message} clear={setMessage} type="success" />
         <Form onSubmit={submit}>
           <Row className="g-3">
             <Col xs="12"><FormGroup><Label>Product</Label>

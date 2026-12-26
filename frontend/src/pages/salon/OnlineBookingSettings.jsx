@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { useAuth } from "@/auth/AuthContext";
 import { salonApi } from "@/services/salonApi";
@@ -183,8 +184,8 @@ const OnlineBookingSettings = () => {
       actionLabel={canManage ? "New setting" : undefined}
       onAction={newSetting}
     >
-      {error && <div className="alert alert-danger">{error}</div>}
-      {message && <div className="alert alert-success">{message}</div>}
+      <ToastMessage message={error} clear={setError} />
+      <ToastMessage message={message} clear={setMessage} type="success" />
       <div className="row g-4">
         <div className="col-xl-3">
           <div className="card">

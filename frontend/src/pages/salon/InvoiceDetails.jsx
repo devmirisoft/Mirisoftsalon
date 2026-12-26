@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Alert, Input, Spinner } from "reactstrap";
+import { Input, Spinner } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import Content from "@/layout/content/Content";
 import Head from "@/layout/head/Head";
 import InvoiceDocument from "@/components/salon/InvoiceDocument";
@@ -195,7 +196,7 @@ const InvoiceDetails = () => {
           </BlockBetween>
         </BlockHead>
         <Block>
-          {error && <Alert color="danger">{error}</Alert>}
+          <ToastMessage message={error} clear={setError} />
           {loading ? (
             <div className="text-center py-5">
               <Spinner color="primary" />

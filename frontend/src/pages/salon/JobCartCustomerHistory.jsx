@@ -1,9 +1,10 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Alert, Col, Row, Spinner } from "reactstrap";
+import { Col, Row, Spinner } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
 import DataGrid from "@/components/salon/DataGrid";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import SchemaModal from "@/components/salon/SchemaModal";
 import { customerFields } from "@/components/salon/customerFields";
@@ -147,7 +148,7 @@ const JobCartCustomerHistory = () => {
         </>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
 
       {/* Branch and salon stay on the Customers list: moving a customer is a
           bulk-admin action, not part of reading their profile. */}

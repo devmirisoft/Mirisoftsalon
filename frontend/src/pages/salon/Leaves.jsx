@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Input, Label, Table } from "reactstrap";
+import { Button, Input, Label, Table } from "reactstrap";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import { useAuth } from "@/auth/AuthContext";
 import RowActionsMenu from "@/components/salon/RowActionsMenu";
@@ -16,7 +17,7 @@ const Leaves = () => {
   const submit=async()=>{try{const today=todayInputDate();if(form.startDate&&form.startDate<today){throw new Error("Leave start date cannot be in the past.");}if(form.endDate&&form.endDate<today){throw new Error("Leave end date cannot be in the past.");}await salonApi.leaves.create({...form,...(!form.staffId?{staffId:undefined}:{})});setForm({...form,startDate:"",endDate:"",reason:""});await load();}catch(e){setError(e.message);}};
   const action=async(fn)=>{try{await fn();await load();}catch(e){setError(e.message);}};
   return <PageShell title="Leaves" description="Request leave and manage branch-scoped approvals.">
-    {error&&<Alert color="danger">{error}</Alert>}
+    <ToastMessage message={error} clear={setError} />
     <div className="card card-bordered mb-4"><div className="card-inner row g-3">
       {manager&&<div className="col-md-3"><Label>Staff</Label><Input type="select" value={form.staffId} onChange={e=>setForm({...form,staffId:e.target.value})}><option value="">Select staff</option>{staff.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</Input></div>}
       <div className="col-md-2"><Label>Leave type</Label><Input type="select" value={form.leaveType} onChange={e=>setForm({...form,leaveType:e.target.value})}>{["PAID_LEAVE","UNPAID_LEAVE","SICK_LEAVE","CASUAL_LEAVE","OTHER"].map(x=><option key={x}>{labelize(x)}</option>)}</Input></div>

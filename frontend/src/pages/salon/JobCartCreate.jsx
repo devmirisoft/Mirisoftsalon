@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Select } from "@/components/select/PortalSelect";
 import {
-  Alert,
   Col,
   Form,
   FormGroup,
@@ -17,6 +16,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Button, Icon } from "@/components/Component";
+import ToastMessage from "@/components/salon/ToastMessage";
 import PageShell from "@/components/salon/PageShell";
 import ServicePickerModal from "@/components/salon/ServicePickerModal";
 import {
@@ -718,7 +718,7 @@ const JobCartCreate = () => {
         </Button>
       }
     >
-      {error && <Alert color="danger">{error}</Alert>}
+      <ToastMessage message={error} clear={setError} />
       <Form onSubmit={submit}>
         <Row className="g-4 jobcart-fill">
           <Col lg="9">
